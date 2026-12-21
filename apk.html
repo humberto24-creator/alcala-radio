@@ -2,133 +2,232 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#080c14">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
 <title>Alcalá Fiesta 90.3 FM | La Que Te Mueve</title>
 
-<!-- PWA Meta Tags -->
+<link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icono-512.png">
+<link rel="shortcut icon" href="/icono-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icono-192.png">
+
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=2.4.3">
 
-<script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --cyan-neon: #00f0ff;
-    --blue-neon: #0072ff;
-    --gold: #f2a83b;
+    --bg-deep: #0b1120;
+    --bg-slate: #111827;
+    --surface: rgba(30, 41, 59, 0.52);
+    --surface-solid: #162032;
+    --border-subtle: rgba(56, 189, 248, 0.24);
+    --border-soft: rgba(255, 255, 255, 0.09);
+    --accent: #38bdf8;
+    --accent-bright: #7dd3fc;
+    --accent-deep: #0284c7;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --live-green: #10b981;
+    --live-amber: #d97706;
+    --live-red: #e11d48;
+
+    --card-w: min(94vw, 390px);
+    --card-radius: 30px;
+    --card-pad: 20px 20px 16px 20px;
+    --logo-h: 58px;
+    --cover-size: min(62vw, 230px);
+    --viz-h: 38px;
+    --song-size: 17px;
+    --artist-size: 12.5px;
+    --play-size: 62px;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
     width: 100%;
-    height: 100%;
-    height: 100dvh;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 30%, #111a28 0%, #080c14 60%, #030508 100%);
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 48%, #090e1a 100%);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #ffffff;
+    color: var(--text-main);
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: clamp(10px, 2vw, 24px);
+    overflow-x: hidden;
 }
 
 .app-container {
-    width: min(92vw, 380px);
-    height: min(96dvh, 740px);
-    background: linear-gradient(180deg, rgba(14, 21, 32, 0.95) 0%, rgba(8, 12, 19, 0.98) 100%);
-    border-radius: 28px;
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 240, 255, 0.15);
-    padding: 14px 14px 12px 14px;
+    width: var(--card-w);
+    height: auto;
+    max-width: 100%;
+    background: linear-gradient(180deg, rgba(22, 32, 50, 0.92) 0%, rgba(11, 17, 32, 0.98) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: var(--card-pad);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
+    gap: 10px;
     position: relative;
+    overflow: hidden;
 }
 
+.app-container::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.app-container > * {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.deck-left,
+.deck-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Header centrado arriba del logo */
 .topbar {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: relative;
+    text-align: center;
+    gap: 4px;
 }
 
-.live-badge {
-    position: absolute;
-    right: 0;
-    top: -2px;
+.brand-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+}
+
+.brand-logo-img {
+    height: var(--logo-h);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+    mix-blend-mode: screen;
+    filter: contrast(1.09) brightness(1.04) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.footer-listeners {
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(0, 0, 0, 0.6);
+    justify-content: flex-start;
+    padding-left: 4px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--accent-bright);
+    font-weight: 600;
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+.listener-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.listener-pill i {
+    font-size: 9.5px;
+    color: var(--accent-bright);
+}
+
+/* Indicador EN VIVO pegado a la carátula */
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    background: rgba(16, 185, 129, 0.12);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
     border-radius: 999px;
-    padding: 2px 8px;
-    font-size: 8px;
-    font-weight: 700;
-    transition: all 0.3s ease;
+    padding: 3px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ecfdf5;
+    margin-bottom: 4px;
 }
 
 .live-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #2be878;
-    box-shadow: 0 0 6px #2be878;
-    transition: background 0.3s ease, box-shadow 0.3s ease;
+    background: var(--live-green);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
 }
 
-.live-badge.buffering .live-dot {
-    background: #f2a83b;
-    box-shadow: 0 0 6px #f2a83b;
+.live-badge.buffering {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    color: #fef3c7;
 }
+.live-badge.buffering .live-dot { background: var(--live-amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
 
-.live-badge.offline .live-dot {
-    background: #ff4757;
-    box-shadow: 0 0 6px #ff4757;
+.live-badge.offline {
+    border-color: rgba(225, 29, 72, 0.35);
+    background: rgba(225, 29, 72, 0.1);
+    box-shadow: none;
+    color: #fecdd3;
 }
+.live-badge.offline .live-dot { background: var(--live-red); box-shadow: none; }
 
-.radio-title {
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
+.artwork-section {
+    width: 100%;
     display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 6px;
-    color: #ffffff;
-}
-
-.radio-title i { font-size: 12px; color: var(--cyan-neon); }
-
-.tagline-sub {
-    font-size: 8px;
-    letter-spacing: 0.18em;
-    color: #8fa0b5;
-    text-transform: uppercase;
-    margin-top: 2px;
 }
 
 .logo-card {
-    width: min(56vw, 190px);
+    width: var(--cover-size);
     aspect-ratio: 1 / 1;
     border-radius: 24px;
-    background: linear-gradient(145deg, #182332, #0d131d);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 114, 255, 0.15);
+    background: #0f172a;
+    border: 1px solid rgba(125, 211, 252, 0.22);
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55);
     overflow: hidden;
 }
 
@@ -137,69 +236,18 @@ html, body {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.35s ease, transform 0.5s ease;
 }
 
-.now-card {
+.logo-card.is-playing img {
+    transform: scale(1.02);
+}
+
+.meta-section {
     width: 100%;
-    height: 72px;
-    background: linear-gradient(145deg, #131b26, #090d13);
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    border-radius: 16px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.6);
-}
-
-.cover-box {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-}
-
-.cover-img {
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,0.15);
-}
-
-.note-badge {
-    position: absolute;
-    bottom: -3px;
-    right: -3px;
-    background: rgba(0,0,0,0.9);
-    border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 50%;
-    width: 15px;
-    height: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 8px;
-    color: #fff;
-}
-
-.meta-info {
-    flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.meta-label {
-    color: var(--gold);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 2px;
+    text-align: center;
+    padding: 0 4px;
 }
 
 .scroll-wrapper {
@@ -207,33 +255,36 @@ html, body {
     overflow: hidden;
     white-space: nowrap;
     position: relative;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.scroll-wrapper.is-marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
 .meta-song {
     display: inline-block;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-    text-transform: uppercase;
+    font-size: var(--song-size);
+    font-weight: 700;
+    color: var(--text-main);
 }
 
 .meta-artist {
     display: block;
-    color: #8fa0b5;
-    font-size: 11px;
+    color: var(--text-muted);
+    font-size: var(--artist-size);
     font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-top: 1px;
+    margin-top: 3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .marquee-active {
-    animation: marquee 15s linear infinite;
-    padding-right: 30px;
+    animation: marquee 16s linear infinite;
+    padding-right: 40px;
 }
 
 @keyframes marquee {
@@ -241,119 +292,12 @@ html, body {
     100% { transform: translateX(-50%); }
 }
 
-.socials-row {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0 2px;
-}
-
-.social-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    text-decoration: none;
-}
-
-.social-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    color: #ffffff;
-    background: radial-gradient(circle at 35% 35%, #1a2433, #080b11);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-.social-btn.fb { border: 1.5px solid #0072ff; box-shadow: 0 0 10px rgba(0, 114, 255, 0.5); }
-.social-btn.ig { border: 1.5px solid #e1306c; box-shadow: 0 0 10px rgba(225, 48, 108, 0.5); }
-.social-btn.tk { border: 1.5px solid #00f0ff; box-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-.social-btn.wa { border: 1.5px solid #25d366; box-shadow: 0 0 10px rgba(37, 211, 102, 0.5); }
-.social-btn.yt { border: 1.5px solid #ff0000; box-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
-
-.social-item span {
-    font-size: 8px;
-    color: #8fa0b5;
-    font-weight: 500;
-}
-
-.player-capsule {
-    width: 100%;
-    background: linear-gradient(145deg, #131b26, #090d13);
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    border-radius: 40px;
-    padding: 6px 14px;
-    display: grid;
-    grid-template-columns: 1fr 48px 1fr;
-    align-items: center;
-    gap: 8px;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.6);
-}
-
-.vol-control {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.vol-control i { color: #8fa0b5; font-size: 11px; cursor: pointer; transition: color 0.2s; }
-.vol-control i:hover { color: var(--cyan-neon); }
-
-#vol {
-    width: 100%;
-    height: 3px;
-    accent-color: var(--cyan-neon);
-    cursor: pointer;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.play-btn {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid #00f0ff;
-    background: radial-gradient(circle at 35% 30%, #152232, #060910 85%);
-    color: #ffffff;
-    font-size: 16px;
-    cursor: pointer;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.3);
-    justify-self: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.play-btn.loading i { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.side-eq {
-    justify-self: end;
-    display: flex;
-    align-items: flex-end;
-    gap: 2.5px;
-    height: 14px;
-}
-
-.side-eq span {
-    width: 2.5px;
-    background: #8fa0b5;
-    border-radius: 2px;
-    animation: bars .7s ease-in-out infinite alternate;
-}
-
-.side-eq span:nth-child(1){ height: 6px; }
-.side-eq span:nth-child(2){ height: 13px; animation-delay: .2s; }
-.side-eq span:nth-child(3){ height: 9px; animation-delay: .4s; }
-
-@keyframes bars { to { transform: scaleY(.3); opacity: .4; } }
-
 .visualizer-wrap {
     width: 100%;
-    height: 36px;
+    height: var(--viz-h);
+    max-height: var(--viz-h);
+    flex-shrink: 0;
+    padding: 0 2px;
 }
 
 .visualizer-wrap canvas {
@@ -362,42 +306,342 @@ html, body {
     display: block;
 }
 
-.bottom-bar {
+.player-capsule {
     width: 100%;
-    background: rgba(9, 13, 19, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 22px;
-    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: minmax(76px, 1fr) var(--play-size) minmax(88px, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.vol-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.vol-control i {
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+#vol {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 44px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    outline: none;
+    cursor: pointer;
+}
+
+#vol::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    border: 2px solid var(--bg-deep);
+    cursor: pointer;
+}
+
+.play-btn {
+    width: var(--play-size);
+    height: var(--play-size);
+    border-radius: 50%;
+    border: 1px solid rgba(186, 230, 253, 0.45);
+    background: linear-gradient(145deg, #38bdf8 0%, #0369a1 100%);
+    color: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+    justify-self: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 48px;
+}
+
+.play-btn .fa-play { margin-left: 2px; }
+.play-btn.loading i { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.capsule-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.share-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.share-trigger i { color: var(--accent-bright); }
+
+.divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+}
+
+/* Redes Sociales con efecto NEÓN al hover / focus / active */
+.socials-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+}
+
+.social-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: var(--text-dim);
+    min-width: 0;
+    flex: 1;
+    transition: color 0.2s ease;
+}
+
+.social-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.social-item span { font-size: 8.5px; transition: color 0.2s ease, text-shadow 0.2s ease; }
+
+.social-item.fb:is(:hover, :focus-visible, :active) .social-btn {
+    color: #93c5fd;
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.16);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.75), 0 0 24px rgba(59, 130, 246, 0.35), inset 0 0 8px rgba(59, 130, 246, 0.35);
+}
+.social-item.fb:is(:hover, :focus-visible, :active) { color: #bfdbfe; text-shadow: 0 0 10px rgba(59, 130, 246, 0.8); }
+
+.social-item.ig:is(:hover, :focus-visible, :active) .social-btn {
+    color: #f9a8d4;
+    border-color: #ec4899;
+    background: rgba(236, 72, 153, 0.16);
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.75), 0 0 24px rgba(236, 72, 153, 0.35), inset 0 0 8px rgba(236, 72, 153, 0.35);
+}
+.social-item.ig:is(:hover, :focus-visible, :active) { color: #fbcfe8; text-shadow: 0 0 10px rgba(236, 72, 153, 0.8); }
+
+.social-item.tk:is(:hover, :focus-visible, :active) .social-btn {
+    color: #67e8f9;
+    border-color: #22d3ee;
+    background: rgba(34, 211, 238, 0.15);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.75), 0 0 24px rgba(244, 63, 94, 0.35), inset 0 0 8px rgba(34, 211, 238, 0.35);
+}
+.social-item.tk:is(:hover, :focus-visible, :active) { color: #cffafe; text-shadow: 0 0 10px rgba(34, 211, 238, 0.85); }
+
+.social-item.wa:is(:hover, :focus-visible, :active) .social-btn {
+    color: #6ee7b7;
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.16);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.75), 0 0 24px rgba(34, 197, 94, 0.35), inset 0 0 8px rgba(34, 197, 94, 0.35);
+}
+.social-item.wa:is(:hover, :focus-visible, :active) { color: #a7f3d0; text-shadow: 0 0 10px rgba(34, 197, 94, 0.8); }
+
+.social-item.yt:is(:hover, :focus-visible, :active) .social-btn {
+    color: #fca5a5;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.78), 0 0 24px rgba(239, 68, 68, 0.38), inset 0 0 8px rgba(239, 68, 68, 0.35);
+}
+.social-item.yt:is(:hover, :focus-visible, :active) { color: #fecaca; text-shadow: 0 0 10px rgba(239, 68, 68, 0.85); }
+
+.social-item:hover .social-btn { transform: translateY(-2px); }
+.social-item:active .social-btn { transform: scale(0.93); }
+
+.bottom-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
 }
 
 .slogan-hand {
-    font-family: 'Dancing Script', cursive;
-    font-size: 18px;
-    color: #ffffff;
+    font-family: 'Montserrat', 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-muted);
     white-space: nowrap;
-    position: relative;
-}
-
-.slogan-hand::after {
-    content: "";
-    display: block;
-    height: 1.5px;
-    width: 100%;
-    background: var(--cyan-neon);
-    margin-top: -2px;
-    border-radius: 2px;
 }
 
 .copyright {
-    font-size: 7.5px;
-    letter-spacing: 0.15em;
-    color: #58687d;
+    width: 100%;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    color: var(--text-dim);
     text-transform: uppercase;
     text-align: center;
+    margin-top: 10px;
+}
+
+/* Modal Compartir */
+.share-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 14, 26, 0.78);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 40;
+}
+
+.share-overlay.open { opacity: 1; pointer-events: auto; }
+
+.share-sheet {
+    width: min(100%, 460px);
+    background: #131c2e;
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 12px 16px 18px 16px;
+}
+
+.sheet-handle { width: 36px; height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 12px auto; }
+.share-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.share-title { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-bright); display: flex; align-items: center; gap: 8px; }
+.share-close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-soft); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); cursor: pointer; }
+.share-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.share-option { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: var(--text-main); }
+.share-icon-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; background: #0f172a; border: 1px solid var(--border-soft); }
+.share-option span { font-size: 9.5px; color: var(--text-muted); }
+.share-toast { margin-top: 12px; text-align: center; font-size: 10.5px; color: var(--accent-bright); min-height: 15px; }
+
+/* Tablets */
+@media (min-width: 640px) and (max-width: 959px) {
+    :root {
+        --card-w: min(88vw, 540px);
+        --card-radius: 32px;
+        --card-pad: 26px 28px 22px 28px;
+        --logo-h: 68px;
+        --cover-size: min(42vw, 260px);
+        --viz-h: 44px;
+        --song-size: 20px;
+        --artist-size: 13.5px;
+        --play-size: 68px;
+    }
+
+    .share-overlay { align-items: center; }
+}
+
+/* Escritorio */
+@media (min-width: 960px) {
+    :root {
+        --card-w: min(94vw, 900px);
+        --card-radius: 34px;
+        --card-pad: 26px 28px 20px 28px;
+        --logo-h: 72px;
+        --cover-size: 260px;
+        --viz-h: 48px;
+        --song-size: 21px;
+        --artist-size: 14px;
+        --play-size: 70px;
+    }
+
+    .app-container {
+        display: grid;
+        grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+        column-gap: 28px;
+        row-gap: 14px;
+        align-items: center;
+    }
+
+    .deck-left {
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .deck-right {
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .meta-section { text-align: left; padding: 0; }
+    .meta-section .live-badge { justify-content: flex-start; margin-bottom: 4px; }
+    .social-btn { width: 44px; height: 44px; font-size: 16px; }
+    .deck-right .footer-listeners,
+    .deck-right .copyright { grid-column: 1 / -1; }
+    .deck-right .footer-listeners { margin-top: 2px; }
+    .deck-right .copyright { margin-top: 10px; }
+    .share-overlay { align-items: center; }
+}
+
+/* Móviles */
+@media (max-width: 639px) {
+    html, body {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    :root {
+        --card-w: 100vw;
+        --card-radius: 0px;
+        --card-pad: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)) 16px;
+        --logo-h: 52px;
+        --cover-size: min(66vw, 255px);
+        --viz-h: 36px;
+        --song-size: 16.5px;
+        --artist-size: 12.5px;
+        --play-size: 60px;
+    }
+
+    .app-container {
+        min-height: 100dvh;
+        border: none;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .deck-left { gap: 6px; }
+    .deck-right { gap: 12px; margin-top: 0; }
+    .meta-section { margin-top: 0; }
+    .live-badge { margin-bottom: 3px; }
+    .divider { margin: 2px 0; }
+    .bottom-bar { margin-top: 4px; }
+    .footer-listeners { margin-top: 2px; }
+    .copyright { margin-top: 12px; }
+    .share-trigger span { display: none; }
 }
 </style>
 </head>
@@ -406,92 +650,135 @@ html, body {
 
 <main class="app-container">
 
-    <header class="topbar">
-        <div id="liveBadge" class="live-badge"><span class="live-dot"></span> <span id="badgeText">EN VIVO</span></div>
-        <div class="radio-title"><i class="fas fa-broadcast-tower"></i> RADIO ONLINE</div>
-        <div class="tagline-sub">LA MÚSICA QUE NOS UNE</div>
-    </header>
-
-    <section class="logo-card">
-        <img id="mainLogo" src="https://i.imgur.com/quYgKa7.png" alt="Carátula / Logo">
-    </section>
-
-    <section class="now-card">
-        <div class="cover-box">
-            <img class="cover-img" id="smallCover" src="https://i.imgur.com/quYgKa7.png" alt="Logo Alcalá Fiesta">
-            <div class="note-badge"><i class="fas fa-music"></i></div>
-        </div>
-        <div class="meta-info">
-            <div class="meta-label">AHORA EN VIVO</div>
-            <div class="scroll-wrapper" id="songWrap">
-                <div id="song" class="meta-song" data-text="CARGANDO...">CARGANDO...</div>
+    <div class="deck-left">
+        <header class="topbar">
+            <div class="brand-group">
+                <img class="brand-logo-img" src="https://i.imgur.com/T0watYc.png" alt="La Radio Que Nos Une">
             </div>
-            <div id="artist" class="meta-artist">ALCALÁ FIESTA 90.3 FM</div>
-        </div>
-    </section>
+        </header>
 
-    <nav class="socials-row">
-        <a class="social-item" href="https://www.facebook.com/share/1C3VaRQNmm/" target="_blank" rel="noopener">
-            <div class="social-btn fb"><i class="fab fa-facebook-f"></i></div>
-            <span>Facebook</span>
-        </a>
-        <a class="social-item" href="https://www.instagram.com" target="_blank" rel="noopener">
-            <div class="social-btn ig"><i class="fab fa-instagram"></i></div>
-            <span>Instagram</span>
-        </a>
-        <a class="social-item" href="https://www.tiktok.com/@alcala.television" target="_blank" rel="noopener">
-            <div class="social-btn tk"><i class="fab fa-tiktok"></i></div>
-            <span>TikTok</span>
-        </a>
-        <a id="waLink" class="social-item" href="https://api.whatsapp.com/send?phone=573206137061" target="_blank" rel="noopener">
-            <div class="social-btn wa"><i class="fab fa-whatsapp"></i></div>
-            <span>WhatsApp</span>
-        </a>
-        <a class="social-item" href="https://www.youtube.com/channel/UC5smncQ4C7RADv8vqr3tQWA" target="_blank" rel="noopener">
-            <div class="social-btn yt"><i class="fab fa-youtube"></i></div>
-            <span>YouTube</span>
-        </a>
-    </nav>
-
-    <section class="player-capsule">
-        <div class="vol-control">
-            <i id="muteBtn" class="fas fa-volume-high" title="Silenciar / Activar audio"></i>
-            <input id="vol" type="range" min="0" max="1" step="0.01" value="1.0">
-        </div>
-
-        <button id="play" class="play-btn" aria-label="Play">
-            <i id="icon" class="fas fa-play"></i>
-        </button>
-
-        <div class="side-eq">
-            <span></span><span></span><span></span>
-        </div>
-    </section>
-
-    <div class="visualizer-wrap">
-        <canvas id="visualizer"></canvas>
+        <section class="artwork-section">
+            <div class="logo-card" id="logoCard">
+                <img id="mainLogo" src="https://i.imgur.com/quYgKa7.png" alt="Carátula Alcalá Fiesta 90.3 FM">
+            </div>
+        </section>
     </div>
 
-    <section class="bottom-bar">
-        <div class="slogan-hand">La Que Te Mueve</div>
-    </section>
+    <div class="deck-right">
+        <section class="meta-section">
+            <div id="liveBadge" class="live-badge offline">
+                <span class="live-dot"></span>
+                <span id="badgeText">PAUSADO</span>
+            </div>
+            <div class="scroll-wrapper" id="songWrap">
+                <div id="song" class="meta-song" data-text="Cargando...">Cargando...</div>
+            </div>
+            <div id="artist" class="meta-artist">Alcalá Fiesta 90.3 FM</div>
+        </section>
 
-    <footer class="copyright">&copy; 2026 ALCALÁ STREAMING &bull; 90.3 FM</footer>
+        <div class="visualizer-wrap">
+            <canvas id="visualizer"></canvas>
+        </div>
+
+        <section class="player-capsule">
+            <div class="vol-control">
+                <i id="muteBtn" class="fas fa-volume-high" title="Silenciar / Activar audio"></i>
+                <input id="vol" type="range" min="0" max="1" step="0.01" value="1.0" aria-label="Volumen">
+            </div>
+
+            <button id="play" class="play-btn" aria-label="Reproducir">
+                <i id="icon" class="fas fa-play"></i>
+            </button>
+
+            <div class="capsule-right">
+                <button id="shareBtn" class="share-trigger" aria-label="Compartir emisora" title="Compartir">
+                    <i class="fas fa-share-nodes"></i>
+                    <span>Compartir</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <nav class="socials-row" aria-label="Redes sociales">
+            <a class="social-item fb" href="https://www.facebook.com/share/1C3VaRQNmm/" target="_blank" rel="noopener">
+                <div class="social-btn"><i class="fab fa-facebook-f"></i></div>
+                <span>Facebook</span>
+            </a>
+            <a class="social-item ig" href="https://www.instagram.com" target="_blank" rel="noopener">
+                <div class="social-btn"><i class="fab fa-instagram"></i></div>
+                <span>Instagram</span>
+            </a>
+            <a class="social-item tk" href="https://www.tiktok.com/@alcala.television" target="_blank" rel="noopener">
+                <div class="social-btn"><i class="fab fa-tiktok"></i></div>
+                <span>TikTok</span>
+            </a>
+            <a id="waLink" class="social-item wa" href="https://api.whatsapp.com/send?phone=573206137061" target="_blank" rel="noopener">
+                <div class="social-btn"><i class="fab fa-whatsapp"></i></div>
+                <span>WhatsApp</span>
+            </a>
+            <a class="social-item yt" href="https://www.youtube.com/channel/UC5smncQ4C7RADv8vqr3tQWA" target="_blank" rel="noopener">
+                <div class="social-btn"><i class="fab fa-youtube"></i></div>
+                <span>YouTube</span>
+            </a>
+        </nav>
+
+        <section class="bottom-bar">
+            <div class="slogan-hand">La Que Te Mueve</div>
+        </section>
+
+        <div class="footer-listeners">
+            <span class="listener-pill" title="Oyentes acumulados hoy">
+                <i class="fas fa-user" aria-hidden="true"></i>
+                <span id="listenersCount">0</span> oyentes en línea
+            </span>
+        </div>
+
+        <footer class="copyright">&copy; 2027 Alcalá Streaming &bull; 90.3 FM</footer>
+    </div>
+
+    <div id="shareOverlay" class="share-overlay" aria-hidden="true">
+        <div class="share-sheet" role="dialog" aria-modal="true" aria-label="Compartir emisora">
+            <div class="sheet-handle"></div>
+            <div class="share-header">
+                <div class="share-title"><i class="fas fa-share-nodes"></i> Compartir emisora</div>
+                <button id="closeShareBtn" class="share-close" aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="share-grid">
+                <button type="button" class="share-option wa" data-share="whatsapp"><div class="share-icon-circle"><i class="fab fa-whatsapp"></i></div><span>WhatsApp</span></button>
+                <button type="button" class="share-option fb" data-share="facebook"><div class="share-icon-circle"><i class="fab fa-facebook-f"></i></div><span>Facebook</span></button>
+                <button type="button" class="share-option tk" data-share="tiktok"><div class="share-icon-circle"><i class="fab fa-tiktok"></i></div><span>TikTok</span></button>
+                <button type="button" class="share-option x" data-share="x"><div class="share-icon-circle"><i class="fab fa-x-twitter"></i></div><span>X</span></button>
+                <button type="button" class="share-option ig" data-share="instagram"><div class="share-icon-circle"><i class="fab fa-instagram"></i></div><span>Instagram</span></button>
+                <button type="button" class="share-option cp" data-share="copy"><div class="share-icon-circle"><i class="fas fa-link"></i></div><span>Copiar link</span></button>
+            </div>
+            <div id="shareToast" class="share-toast"></div>
+        </div>
+    </div>
 
 </main>
 
 <script>
-// Registro del Service Worker
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.3", { updateViaCache: "none" });
+            reg.update().catch(() => {});
+        } catch (e) {}
     });
 }
 
 const STREAM_URL = "https://stream.alcalafiesta.com/radio.mp3";
-const ZENO_METADATA_URL = "https://api.zeno.fm/mounts/metadata/subscribe/qzt2fnumzq9vv";
+const ICECAST_JSON = "https://stream.alcalafiesta.com/status-json.xsl";
+const DAILY_LISTENERS_API = "./oyente.php";
 const DEFAULT_LOGO = "https://i.imgur.com/quYgKa7.png";
+const SITE_URL = "https://alcalafiesta.com";
+const SHARE_GREETING = "Hola! Qué alegría saludarte. Te damos la bienvenida a Alcalá Fiesta 90.3 FM, La Que Te Mueve. Conéctate y escuchanos en vivo aquí:";
 const PHONE = "573206137061";
+
+const PLACEHOLDER_ARTISTS = new Set([
+    "", "artist", "artista", "unknown", "desconocido", "n/a", "none", "null", "various artists"
+]);
 
 const audio = new Audio();
 audio.crossOrigin = "anonymous";
@@ -499,415 +786,593 @@ audio.preload = "auto";
 audio.volume = 1.0;
 
 let userWantsPlay = false;
-let isReconnecting = false;
+let reconnectTimer = null;
 let lastVolume = 1.0;
 let currentTrack = "";
-let currentArtist = "ALCALÁ FIESTA 90.3 FM";
-let currentSongName = "EN VIVO";
+let currentArtist = "Alcalá Fiesta 90.3 FM";
+let currentSongName = "En Vivo";
 let currentCoverUrl = DEFAULT_LOGO;
 
 let audioCtx = null;
 let analyser = null;
 let source = null;
-let gainNode = null;         
-let compressorNode = null;   
 let vizInit = false;
+let isBackgroundMode = false;
+const coverCache = new Map();
 
 const playBtn = document.getElementById("play");
 const icon = document.getElementById("icon");
+const logoCard = document.getElementById("logoCard");
 const songEl = document.getElementById("song");
 const artistEl = document.getElementById("artist");
 const songWrap = document.getElementById("songWrap");
 const mainLogoEl = document.getElementById("mainLogo");
-const smallCoverEl = document.getElementById("smallCover");
 const volEl = document.getElementById("vol");
 const muteBtn = document.getElementById("muteBtn");
 const liveBadge = document.getElementById("liveBadge");
 const badgeText = document.getElementById("badgeText");
+const listenersEl = document.getElementById("listenersCount");
 
-function setStatusBadge(status, text){
+const shareBtn = document.getElementById("shareBtn");
+const shareOverlay = document.getElementById("shareOverlay");
+const closeShareBtn = document.getElementById("closeShareBtn");
+const shareToast = document.getElementById("shareToast");
+
+function getVisitorId() {
+    try {
+        let id = localStorage.getItem("alcala_vid");
+        if (!id) {
+            id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+            localStorage.setItem("alcala_vid", id);
+        }
+        return id;
+    } catch (e) { return ""; }
+}
+
+async function syncDailyListeners() {
+    if (!listenersEl || location.protocol === "file:") return;
+    try {
+        const vid = encodeURIComponent(getVisitorId());
+        const playing = userWantsPlay && !audio.paused ? "1" : "0";
+        const res = await fetch(`${DAILY_LISTENERS_API}?vid=${vid}&playing=${playing}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const daily = Number(data?.daily);
+        if (Number.isFinite(daily) && daily >= 0) listenersEl.textContent = String(daily);
+    } catch (e) {}
+}
+
+function clearReconnectTimer() {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+}
+
+function setStatusBadge(status, text) {
     liveBadge.className = "live-badge";
-    if(status === "buffering"){
-        liveBadge.classList.add("buffering");
-        badgeText.textContent = text || "CONECTANDO";
-    }else if(status === "offline"){
-        liveBadge.classList.add("offline");
-        badgeText.textContent = text || "SIN SEÑAL";
-    }else{
-        badgeText.textContent = "EN VIVO";
-    }
+    if (status === "buffering") { liveBadge.classList.add("buffering"); badgeText.textContent = text || "CONECTANDO"; }
+    else if (status === "offline") { liveBadge.classList.add("offline"); badgeText.textContent = text || "SIN SEÑAL"; }
+    else { badgeText.textContent = "EN VIVO"; }
 }
 
-function setIcon(state){
+function setIcon(state) {
     playBtn.classList.remove("loading");
-    if(state === "loading"){
-        playBtn.classList.add("loading");
-        icon.className = "fas fa-circle-notch";
-        setStatusBadge("buffering", "CONECTANDO");
-    }else if(state === "pause"){
-        icon.className = "fas fa-pause";
-        setStatusBadge("live");
-    }else{
-        icon.className = "fas fa-play";
-        setStatusBadge("offline", "PAUSADO");
-    }
+    if (state === "loading") { playBtn.classList.add("loading"); icon.className = "fas fa-circle-notch"; logoCard.classList.remove("is-playing"); setStatusBadge("buffering", "CONECTANDO"); }
+    else if (state === "pause") { icon.className = "fas fa-pause"; logoCard.classList.add("is-playing"); setStatusBadge("live"); }
+    else { icon.className = "fas fa-play"; logoCard.classList.remove("is-playing"); setStatusBadge("offline", "PAUSADO"); }
 }
 
-function updateMediaSession(){
-    if('mediaSession' in navigator){
+function updateMediaSession() {
+    if ("mediaSession" in navigator) {
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: currentSongName,
                 artist: currentArtist,
-                album: 'Alcalá Fiesta 90.3 FM',
-                artwork: [
-                    { src: currentCoverUrl, sizes: '512x512', type: 'image/png' }
-                ]
+                album: "Alcalá Fiesta 90.3 FM",
+                artwork: [{ src: currentCoverUrl, sizes: "512x512", type: "image/png" }]
             });
-            navigator.mediaSession.setActionHandler('play', () => { if(!userWantsPlay) togglePlay(); });
-            navigator.mediaSession.setActionHandler('pause', () => { if(userWantsPlay) togglePlay(); });
-        } catch(e){}
+            navigator.mediaSession.setActionHandler("play", () => { if (!userWantsPlay) togglePlay(); });
+            navigator.mediaSession.setActionHandler("pause", () => { if (userWantsPlay) togglePlay(); });
+        } catch (e) {}
     }
 }
 
-function initViz(){
-    if(vizInit) return;
-    try{
+async function resumeAudioContext() {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+        try { await audioCtx.resume(); } catch (e) {}
+    }
+}
+
+function initViz() {
+    if (vizInit) { resumeAudioContext(); return; }
+    try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.75;
-        
-        gainNode = audioCtx.createGain();
-        const initialVol = Number(volEl.value);
-        gainNode.gain.value = initialVol === 1 ? 1.8 : (0.2 + (initialVol * 1.6));
-
-        compressorNode = audioCtx.createDynamicsCompressor();
-        compressorNode.threshold.value = -10; 
-        compressorNode.knee.value = 20;       
-        compressorNode.ratio.value = 3;       
-        compressorNode.attack.value = 0.003;  
-        compressorNode.release.value = 0.25;  
-
+        analyser.smoothingTimeConstant = 0.8;
         source = audioCtx.createMediaElementSource(audio);
-        
         source.connect(analyser);
-        analyser.connect(gainNode);
-        gainNode.connect(compressorNode);
-        compressorNode.connect(audioCtx.destination);
-
+        analyser.connect(audioCtx.destination);
         vizInit = true;
-        renderViz();
-    }catch(e){}
+    } catch (e) {}
 }
 
-function renderViz(){
+function renderViz() {
     const canvas = document.getElementById("visualizer");
-    if(!canvas) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
 
     const resize = () => {
-        if(canvas.parentElement){
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-        }
+        if (!canvas.parentElement) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.parentElement.clientWidth;
+        const ch = canvas.parentElement.clientHeight;
+        canvas.width = Math.max(1, Math.floor(cw * dpr));
+        canvas.height = Math.max(1, Math.floor(ch * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
 
-    const len = analyser ? analyser.frequencyBinCount : 64;
-    const data = new Uint8Array(len);
-
-    function draw(){
+    function draw() {
         requestAnimationFrame(draw);
-        if(!userWantsPlay || audio.paused || !analyser){
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            return;
-        }
-        analyser.getByteFrequencyData(data);
-
-        const w = canvas.width;
-        const h = canvas.height;
+        const w = canvas.parentElement ? canvas.parentElement.clientWidth : canvas.width;
+        const h = canvas.parentElement ? canvas.parentElement.clientHeight : canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        const bars = 42; 
-        const gap = 2.5;
+        const bars = 38;
+        const half = bars / 2;
+        const gap = 3;
         const barW = (w - (gap * (bars - 1))) / bars;
 
-        for(let i = 0; i < bars; i++){
-            const index = Math.floor((i / bars) * (len * 0.85));
-            const val = data[index] / 255;
-            const bh = Math.max(4, val * h * 0.95);
+        if (isBackgroundMode || !userWantsPlay || audio.paused || !analyser) {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+            for (let i = 0; i < bars; i++) ctx.fillRect(i * (barW + gap), h - 3, barW, 2.5);
+            return;
+        }
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        const usableBins = Math.floor(data.length * 0.55);
+
+        for (let i = 0; i < bars; i++) {
+            const distFromCenter = Math.abs(i - (half - 0.5));
+            const normDist = distFromCenter / half;
+            const binIndex = Math.min(usableBins - 1, Math.floor(normDist * usableBins));
+            const val = Math.min(1, (data[binIndex] / 255) * (1 + normDist * 0.25));
+            const bh = Math.max(3, val * h * 0.92);
             const x = i * (barW + gap);
             const y = h - bh;
-
             const grad = ctx.createLinearGradient(0, y, 0, h);
-            grad.addColorStop(0, "#00f0ff");
-            grad.addColorStop(0.5, "#0072ff");
-            grad.addColorStop(1, "rgba(0, 114, 255, 0.15)");
-
+            grad.addColorStop(0, "#7dd3fc");
+            grad.addColorStop(0.55, "#38bdf8");
+            grad.addColorStop(1, "rgba(2, 132, 199, 0.2)");
             ctx.fillStyle = grad;
-            ctx.shadowBlur = 6;
-            ctx.shadowColor = "rgba(0, 240, 255, 0.4)";
-            ctx.fillRect(x, y, barW, bh);
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, 2);
+            else ctx.rect(x, y, barW, bh);
+            ctx.fill();
         }
-        ctx.shadowBlur = 0;
     }
     draw();
 }
 
-async function startStream(){
-    if(isReconnecting) return;
-    isReconnecting = true;
+function buildStreamUrl() {
+    const sep = STREAM_URL.includes("?") ? "&" : "?";
+    return `${STREAM_URL}${sep}live=${Date.now()}`;
+}
+
+function scheduleReconnect(delayMs = 3500) {
+    if (!userWantsPlay || reconnectTimer) return;
+    setStatusBadge("buffering", "RECONECTANDO");
+    reconnectTimer = setTimeout(() => { reconnectTimer = null; if (userWantsPlay) startStream(true); }, delayMs);
+}
+
+async function startStream(forceFreshUrl = false) {
+    clearReconnectTimer();
     setIcon("loading");
-
-    if(!vizInit) initViz();
-    if(audioCtx && audioCtx.state === "suspended"){
-        try{ await audioCtx.resume(); }catch(e){}
-    }
-
-    audio.src = STREAM_URL + (STREAM_URL.includes("?") ? "&" : "?") + "live=" + Date.now();
-    
-    try{
+    if (!vizInit) initViz();
+    await resumeAudioContext();
+    if (forceFreshUrl || !audio.src || !audio.src.includes("radio.mp3")) audio.src = buildStreamUrl();
+    try {
         await audio.play();
         setIcon("pause");
         updateMediaSession();
-    }catch(e){
-        if(userWantsPlay){
-            setStatusBadge("buffering", "RECONECTANDO");
-            setTimeout(() => { isReconnecting = false; startStream(); }, 2000);
-            return;
-        }else{
-            setIcon("play");
-        }
+        syncDailyListeners();
+    } catch (e) {
+        if (userWantsPlay) scheduleReconnect(3500);
+        else setIcon("play");
     }
-    isReconnecting = false;
 }
 
-function stopStream(){
+function stopStream() {
     userWantsPlay = false;
-    isReconnecting = false;
+    clearReconnectTimer();
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
     setIcon("play");
 }
 
-function togglePlay(){
-    if(userWantsPlay){
-        stopStream();
-    }else{
-        userWantsPlay = true;
-        startStream();
-    }
+function togglePlay() {
+    if (userWantsPlay) stopStream();
+    else { userWantsPlay = true; startStream(true); }
 }
 
 playBtn.addEventListener("click", togglePlay);
 
-function updateVolumeUI(val){
-    volEl.value = val;
-    audio.volume = val;
-    if(gainNode){
-        gainNode.gain.value = val === 0 ? 0 : (val === 1 ? 1.8 : (0.2 + (val * 1.6)));
-    }
-    if(val == 0){
-        muteBtn.className = "fas fa-volume-xmark";
-        muteBtn.style.color = "#ff4757";
-    } else {
-        muteBtn.className = "fas fa-volume-high";
-        muteBtn.style.color = "#8fa0b5";
+function updateVolumeUI(val) {
+    const num = Number(val);
+    volEl.value = num;
+    audio.volume = num;
+    const pct = num * 100;
+    volEl.style.background = `linear-gradient(90deg, #38bdf8 ${pct}%, rgba(255,255,255,0.16) ${pct}%)`;
+    if (num === 0) { muteBtn.className = "fas fa-volume-xmark"; muteBtn.style.color = "#e11d48"; }
+    else { muteBtn.className = "fas fa-volume-high"; muteBtn.style.color = "#94a3b8"; }
+}
+
+volEl.addEventListener("input", (e) => { const val = Number(e.target.value); if (val > 0) lastVolume = val; updateVolumeUI(val); });
+muteBtn.addEventListener("click", () => { if (Number(volEl.value) > 0) { lastVolume = Number(volEl.value); updateVolumeUI(0); } else { updateVolumeUI(lastVolume > 0 ? lastVolume : 0.8); } });
+
+audio.addEventListener("playing", () => { clearReconnectTimer(); resumeAudioContext(); if (userWantsPlay) setIcon("pause"); });
+audio.addEventListener("canplay", () => resumeAudioContext());
+audio.addEventListener("waiting", () => { if (userWantsPlay) setStatusBadge("buffering", "BUFFERING"); });
+audio.addEventListener("ended", () => { if (userWantsPlay) scheduleReconnect(2000); });
+audio.addEventListener("error", () => { if (userWantsPlay) scheduleReconnect(3500); });
+window.addEventListener("online", () => { if (userWantsPlay && audio.paused) startStream(true); });
+
+document.addEventListener("visibilitychange", async () => {
+    if (document.hidden) isBackgroundMode = true;
+    else { isBackgroundMode = false; await resumeAudioContext(); if (userWantsPlay && audio.paused && !reconnectTimer) startStream(false); }
+});
+
+function getSharePayload() { return { text: SHARE_GREETING, url: SITE_URL }; }
+
+async function copyToClipboard(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(str);
+    else {
+        const temp = document.createElement("textarea");
+        temp.value = str; temp.style.position = "fixed"; temp.style.opacity = "0";
+        document.body.appendChild(temp); temp.select(); document.execCommand("copy"); document.body.removeChild(temp);
     }
 }
 
-volEl.addEventListener("input", e => {
-    const val = Number(e.target.value);
-    if(val > 0) lastVolume = val;
-    updateVolumeUI(val);
+function showShareToast(msg) {
+    shareToast.textContent = msg;
+    clearTimeout(shareToast._timer);
+    shareToast._timer = setTimeout(() => { shareToast.textContent = ""; }, 3000);
+}
+
+function openShareModal() { shareToast.textContent = ""; shareOverlay.classList.add("open"); shareOverlay.setAttribute("aria-hidden", "false"); }
+function closeShareModal() { shareOverlay.classList.remove("open"); shareOverlay.setAttribute("aria-hidden", "true"); }
+
+shareBtn.addEventListener("click", openShareModal);
+closeShareBtn.addEventListener("click", closeShareModal);
+shareOverlay.addEventListener("click", (e) => { if (e.target === shareOverlay) closeShareModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shareOverlay.classList.contains("open")) closeShareModal(); });
+
+document.querySelectorAll(".share-option").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+        const platform = btn.dataset.share;
+        const { text, url } = getSharePayload();
+        const fullMessage = `${text} ${url}`;
+        const encText = encodeURIComponent(text);
+        const encUrl = encodeURIComponent(url);
+        const encFull = encodeURIComponent(fullMessage);
+        if (platform === "whatsapp") {
+            const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+            window.open(isMobile ? `https://api.whatsapp.com/send?text=${encFull}` : `https://web.whatsapp.com/send?text=${encFull}`, "_blank", "noopener");
+            closeShareModal();
+        } else if (platform === "facebook") {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, "_blank", "noopener");
+            closeShareModal();
+        } else if (platform === "x") {
+            window.open(`https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`, "_blank", "noopener");
+            closeShareModal();
+        } else if (platform === "tiktok") {
+            try { await copyToClipboard(fullMessage); showShareToast("Mensaje copiado. Abriendo TikTok..."); }
+            catch (e) { showShareToast("No se pudo copiar. Abriendo TikTok..."); }
+            setTimeout(() => window.open("https://www.tiktok.com/", "_blank", "noopener"), 600);
+        } else if (platform === "instagram") {
+            try { await copyToClipboard(fullMessage); showShareToast("Mensaje copiado. Abriendo Instagram..."); }
+            catch (e) { showShareToast("No se pudo copiar. Abriendo Instagram..."); }
+            setTimeout(() => window.open("https://www.instagram.com/", "_blank", "noopener"), 600);
+        } else if (platform === "copy") {
+            try { await copyToClipboard(fullMessage); showShareToast("¡Enlace de bienvenida copiado!"); }
+            catch (e) { showShareToast("No se pudo copiar el enlace"); }
+        }
+    });
 });
 
-muteBtn.addEventListener("click", () => {
-    if(Number(volEl.value) > 0){
-        lastVolume = Number(volEl.value);
-        updateVolumeUI(0);
-    } else {
-        updateVolumeUI(lastVolume > 0 ? lastVolume : 0.8);
-    }
-});
-
-audio.addEventListener("waiting", () => {
-    if(userWantsPlay) setIcon("loading");
-});
-
-audio.addEventListener("playing", () => {
-    if(userWantsPlay) setIcon("pause");
-});
-
-audio.addEventListener("error", () => {
-    if(userWantsPlay && !isReconnecting){
-        setStatusBadge("buffering", "RECONECTANDO");
-        setTimeout(() => { isReconnecting = false; startStream(); }, 2500);
-    }
-});
-
-window.addEventListener("online", () => {
-    if(userWantsPlay && audio.paused) startStream();
-});
-
-document.addEventListener("visibilitychange", () => {
-    if(!document.hidden && userWantsPlay && audio.paused){
-        startStream();
-    }
-});
-
-function setMainCover(url){
+function setMainCover(url) {
     const validUrl = (url && url.startsWith("http")) ? url : DEFAULT_LOGO;
+    if (currentCoverUrl === validUrl && mainLogoEl.src === validUrl) return;
     currentCoverUrl = validUrl;
-    
-    mainLogoEl.onerror = null;
-    smallCoverEl.onerror = null;
-
-    mainLogoEl.src = validUrl;
-    smallCoverEl.src = validUrl;
-    
-    mainLogoEl.onerror = () => {
-        mainLogoEl.onerror = null;
-        currentCoverUrl = DEFAULT_LOGO;
-        mainLogoEl.src = DEFAULT_LOGO;
-    };
-    smallCoverEl.onerror = () => {
-        smallCoverEl.onerror = null;
-        smallCoverEl.src = DEFAULT_LOGO;
-    };
+    mainLogoEl.style.opacity = "0.25";
+    const imgLoader = new Image();
+    imgLoader.onload = () => { mainLogoEl.src = validUrl; mainLogoEl.style.opacity = "1"; };
+    imgLoader.onerror = () => { currentCoverUrl = DEFAULT_LOGO; mainLogoEl.src = DEFAULT_LOGO; mainLogoEl.style.opacity = "1"; };
+    imgLoader.src = validUrl;
     updateMediaSession();
 }
 
-function updateWA(track){
+function updateWA(track) {
     const msg = encodeURIComponent(`Hola Alcalá Fiesta, estoy escuchando: "${track}"`);
     const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-    document.getElementById("waLink").href = isMobile
-        ? `https://api.whatsapp.com/send?phone=${PHONE}&text=${msg}`
-        : `https://web.whatsapp.com/send?phone=${PHONE}&text=${msg}`;
+    document.getElementById("waLink").href = isMobile ? `https://api.whatsapp.com/send?phone=${PHONE}&text=${msg}` : `https://web.whatsapp.com/send?phone=${PHONE}&text=${msg}`;
 }
 
-function applyScroll(element, wrapper){
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function applyScroll(element, wrapper) {
     element.classList.remove("marquee-active");
+    wrapper.classList.remove("is-marquee");
     const txt = element.dataset.text || element.textContent || "";
     element.textContent = txt;
-
     setTimeout(() => {
-        if(element.scrollWidth > wrapper.clientWidth){
-            element.innerHTML = `${txt} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${txt}`;
+        if (element.scrollWidth > wrapper.clientWidth) {
+            const safe = escapeHtml(txt);
+            element.innerHTML = `${safe} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${safe}`;
             element.classList.add("marquee-active");
+            wrapper.classList.add("is-marquee");
         }
     }, 50);
 }
 
-async function checkSponsorAndCover(rawTrack, artist, song){
-    try {
-        const res = await fetch('publicidad.json?t=' + Date.now(), { cache: 'no-store' });
-        if(res.ok){
-            const sponsors = await res.json();
-            if(Array.isArray(sponsors) && sponsors.length > 0){
-                const upperTrack = rawTrack.toUpperCase();
-                for(let sponsor of sponsors){
-                    const clientName = sponsor.cliente ? sponsor.cliente.trim().toUpperCase() : "";
-                    if(clientName && upperTrack.includes(clientName)){
-                        setMainCover(sponsor.url);
-                        return; 
+function normalizeText(text) {
+    if (!text) return "";
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function isRealArtist(artist) {
+    const norm = normalizeText(artist);
+    return norm.length > 1 && !PLACEHOLDER_ARTISTS.has(norm);
+}
+
+function tokenizeMeaningful(text) {
+    return normalizeText(text)
+        .split(" ")
+        .filter((t) => t.length >= 3 && !["los", "las", "del", "con", "por", "para", "que", "mix", "live", "vivo"].includes(t));
+}
+
+function isStrongTitleMatch(candidateTitle, targetTitle) {
+    const cTokens = tokenizeMeaningful(candidateTitle);
+    const tTokens = tokenizeMeaningful(targetTitle);
+    if (!cTokens.length || !tTokens.length) return false;
+
+    const normCand = normalizeText(candidateTitle);
+    const normTarget = normalizeText(targetTitle);
+    if (normCand.includes(normTarget) || normTarget.includes(normCand)) return true;
+
+    const matches = tTokens.filter((tok) => cTokens.includes(tok)).length;
+    return matches >= Math.min(2, tTokens.length);
+}
+
+function isStrongArtistMatch(candidateArtist, targetArtist) {
+    const normCand = normalizeText(candidateArtist);
+    const normTarget = normalizeText(targetArtist);
+    if (!normCand || !normTarget) return false;
+    return normCand.includes(normTarget) || normTarget.includes(normCand);
+}
+
+function isCompilationOrClassical(title, album) {
+    const text = `${title || ""} ${album || ""}`;
+    return /\b(grandes exitos|greatest hits|exitos|coleccion|anthology|compilation|various|lieder|symphony|concerto|sonata|opus|beethoven|mozart|bach)\b/i.test(text);
+}
+
+function sanitizeMetaPart(text) {
+    if (!text) return "";
+    return text
+        .replace(/\[.*?\]|\(.*?\)/g, " ")
+        .replace(/\/.*$/g, " ")
+        .replace(/\b(discos fuentes|codiscos|sony music|warner|universal|cuña|cuna|promo|id|jingle)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function cacheCover(key, url) {
+    if (!key || !url) return;
+    if (coverCache.size > 120) {
+        const firstKey = coverCache.keys().next().value;
+        coverCache.delete(firstKey);
+    }
+    coverCache.set(key, url);
+}
+
+function jsonpRequest(url, timeoutMs = 4500) {
+    return new Promise((resolve) => {
+        const cbName = "alcalaCoverCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) {}
+            script.remove();
+        };
+        const timer = setTimeout(() => { cleanup(); resolve(null); }, timeoutMs);
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.src = `${url}${url.includes("?") ? "&" : "?"}output=jsonp&callback=${cbName}`;
+        script.onerror = () => { cleanup(); resolve(null); };
+        document.body.appendChild(script);
+    });
+}
+
+async function queryItunesCover(query, artistHint = "", songHint = "") {
+    if (!query) return "";
+    const data = await jsonpRequest(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=10`
+    );
+    const results = data?.results;
+    if (!Array.isArray(results) || results.length === 0) return "";
+
+    const realArtist = isRealArtist(artistHint);
+
+    for (const item of results) {
+        if (!item.artworkUrl100) continue;
+        const track = item.trackName || "";
+        const album = item.collectionName || "";
+        const artist = item.artistName || "";
+
+        if (isCompilationOrClassical(track, album)) continue;
+        if (!isStrongTitleMatch(track, songHint)) continue;
+
+        if (realArtist) {
+            if (isStrongArtistMatch(artist, artistHint)) {
+                return item.artworkUrl100.replace("100x100bb", "600x600bb");
+            }
+        } else {
+            return item.artworkUrl100.replace("100x100bb", "600x600bb");
+        }
+    }
+    return "";
+}
+
+async function queryDeezerCover(query, artistHint = "", songHint = "") {
+    if (!query) return "";
+    const data = await jsonpRequest(
+        `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=8`
+    );
+    const list = data?.data;
+    if (!Array.isArray(list) || list.length === 0) return "";
+
+    const realArtist = isRealArtist(artistHint);
+
+    for (const item of list) {
+        const art = item?.album?.cover_xl || item?.album?.cover_big || item?.album?.cover_medium || "";
+        if (!art) continue;
+        const title = item?.title || "";
+        const album = item?.album?.title || "";
+        const artist = item?.artist?.name || "";
+
+        if (isCompilationOrClassical(title, album)) continue;
+        if (!isStrongTitleMatch(title, songHint)) continue;
+
+        if (realArtist) {
+            if (isStrongArtistMatch(artist, artistHint)) return art;
+        } else {
+            return art;
+        }
+    }
+    return "";
+}
+
+async function checkSponsorAndCover(rawTrack, artist, song) {
+    if (location.protocol !== "file:") {
+        try {
+            const res = await fetch("publicidad.json?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+                const sponsors = await res.json();
+                if (Array.isArray(sponsors) && sponsors.length > 0) {
+                    const normTrack = normalizeText(rawTrack);
+                    for (const sponsor of sponsors) {
+                        if (sponsor.activo === false) continue;
+                        const clientName = normalizeText(sponsor.cliente || "");
+                        if (clientName && normTrack.includes(clientName)) {
+                            setMainCover(sponsor.url);
+                            return;
+                        }
                     }
                 }
             }
-        }
-    } catch(e) {}
-
+        } catch (e) {}
+    }
     fetchAlbumCover(artist, song);
 }
 
-async function fetchAlbumCover(artist, song){
-    if(!song){
+async function fetchAlbumCover(artist, song) {
+    const realArtist = isRealArtist(artist);
+    const cleanArtist = realArtist
+        ? sanitizeMetaPart(artist).replace(/\b(feat\.|ft\.|y)\b/gi, " ").replace(/\s+/g, " ").trim()
+        : "";
+    const cleanSong = sanitizeMetaPart(song)
+        .replace(/^[0-9]+\s*[-–]\s*/, "")
+        .replace(/\b(remix|mix|en vivo|live|radio edit|version)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (!cleanSong) {
         setMainCover(DEFAULT_LOGO);
         return;
     }
 
-    const cleanArtist = (artist && !artist.toUpperCase().includes("OPARDO")) 
-        ? artist.replace(/[()\[\]]/g, "").replace(/feat\.|ft\.|y\s+/gi, "").trim() 
-        : "";
-        
-    const cleanSong = song.replace(/^[0-9]+\s*[-–]\s*/, "").replace(/\(.*?\)|\[.*?\]|remix|mix|en vivo|live|radio edit|version/gi, "").trim();
-    
-    const query = cleanArtist ? `${cleanArtist} ${cleanSong}`.trim() : cleanSong;
+    const cacheKey = normalizeText(`v2.4.3|${cleanArtist}|${cleanSong}`);
+    if (cacheKey && coverCache.has(cacheKey)) {
+        setMainCover(coverCache.get(cacheKey));
+        return;
+    }
 
-    try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=3`);
-        const data = await res.json();
-        
-        if(data.results && data.results.length > 0){
-            const art = data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
+    const queries = realArtist
+        ? [`${cleanArtist} ${cleanSong}`.trim(), cleanSong]
+        : [cleanSong];
+
+    for (const q of queries) {
+        const art = await queryItunesCover(q, cleanArtist, cleanSong);
+        if (art) {
+            cacheCover(cacheKey, art);
             setMainCover(art);
             return;
         }
-    } catch(e) {}
+    }
 
-    if(cleanArtist) {
-        try {
-            const resSongOnly = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanSong)}&media=music&entity=song&limit=1`);
-            const dataSong = await resSongOnly.json();
-            if(dataSong.results && dataSong.results.length > 0) {
-                const art = dataSong.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
-                setMainCover(art);
-                return;
-            }
-        } catch(e) {}
+    for (const q of queries) {
+        const dz = await queryDeezerCover(q, cleanArtist, cleanSong);
+        if (dz) {
+            cacheCover(cacheKey, dz);
+            setMainCover(dz);
+            return;
+        }
     }
 
     setMainCover(DEFAULT_LOGO);
 }
 
-function initZenoMetadata() {
+async function updateMeta() {
     try {
-        const eventSource = new EventSource(ZENO_METADATA_URL);
-        
-        eventSource.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                const raw = data.streamTitle || data.title || "";
-                
-                if(!raw || raw === currentTrack) return;
-                currentTrack = raw;
-
-                let a = "", song = raw;
-                if(raw.includes(" - ")){
-                    const p = raw.split(" - ");
-                    a = p.shift().trim();
-                    song = p.join(" - ").trim();
-                }
-
-                currentSongName = song || "EN VIVO";
-                currentArtist = a || "ALCALÁ FIESTA 90.3 FM";
-
-                songEl.dataset.text = currentSongName;
-                artistEl.textContent = currentArtist;
-
-                applyScroll(songEl, songWrap);
-                updateWA(currentTrack);
-                checkSponsorAndCover(raw, a, song);
-                updateMediaSession();
-            } catch (err) {}
-        };
-
-        eventSource.onerror = () => {
-            eventSource.close();
-            setTimeout(initZenoMetadata, 10000);
-        };
-    } catch(e) {
-        songEl.dataset.text = "ALCALÁ FIESTA 90.3 FM";
-        artistEl.textContent = "SEÑAL EN DIRECTO";
+        const res = await fetch(ICECAST_JSON + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const src = data?.icestats?.source;
+        if (!src) return;
+        const s = Array.isArray(src) ? (src.find((i) => i.mount === "/radio.mp3" || i.mount === "radio.mp3") || src[0]) : src;
+        if (!s || !s.title) return;
+        const raw = String(s.title).trim();
+        if (!raw || raw === currentTrack) return;
+        currentTrack = raw;
+        let a = "", song = raw;
+        if (raw.includes(" - ")) { const p = raw.split(" - "); a = p.shift().trim(); song = p.join(" - ").trim(); }
+        const displayArtist = isRealArtist(a) ? a : "Alcalá Fiesta 90.3 FM";
+        currentSongName = song || "En Vivo";
+        currentArtist = displayArtist;
+        songEl.dataset.text = currentSongName;
+        artistEl.textContent = currentArtist;
         applyScroll(songEl, songWrap);
+        updateWA(currentTrack);
+        checkSponsorAndCover(raw, a, song);
+        updateMediaSession();
+    } catch (e) {
+        if (currentSongName === "Cargando...") {
+            songEl.dataset.text = "Alcalá Fiesta 90.3 FM";
+            artistEl.textContent = "Señal en directo";
+            applyScroll(songEl, songWrap);
+        }
     }
 }
 
 window.addEventListener("load", () => {
-    initZenoMetadata();
+    updateVolumeUI(1.0);
+    renderViz();
+    updateMeta();
+    syncDailyListeners();
+    setInterval(updateMeta, 10000);
+    setInterval(syncDailyListeners, 20000);
 });
 </script>
 </body>
