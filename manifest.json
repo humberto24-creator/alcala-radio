@@ -1,7 +1,7 @@
 {
   "name": "Alcalá Fiesta 90.3 FM",
   "short_name": "Alcalá Fiesta",
-  "start_url": "./apk.html",
+  "start_url": "./index.html?v=2.4.3",
   "scope": "./",
   "display": "standalone",
   "background_color": "#080c14",
@@ -11,12 +11,14 @@
     {
       "src": "https://i.imgur.com/quYgKa7.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "https://i.imgur.com/quYgKa7.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
