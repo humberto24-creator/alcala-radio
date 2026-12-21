@@ -198,13 +198,18 @@ html, body {
 </main>
 
 <script>
-const PLAYER_URL = "https://alcalafiesta.com/";
+const PLAYER_URL = "https://alcalafiesta.com/?autoplay=1";
 const installBtn = document.getElementById("installBtn");
 const statusNote = document.getElementById("statusNote");
 let deferredPrompt = null;
 
 function isStandaloneMode() {
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+if (isStandaloneMode()) {
+    statusNote.textContent = "Iniciando Alcalá Fiesta 90.3 FM...";
+    window.location.replace(PLAYER_URL);
 }
 
 if ("serviceWorker" in navigator) {
@@ -227,7 +232,11 @@ if ("serviceWorker" in navigator) {
             navigator.serviceWorker.addEventListener("controllerchange", () => {
                 if (refreshing) return;
                 refreshing = true;
-                window.location.reload();
+                if (isStandaloneMode()) {
+                    window.location.replace(PLAYER_URL);
+                } else {
+                    window.location.reload();
+                }
             });
         } catch (err) {
             console.log("SW error:", err);
@@ -241,11 +250,6 @@ window.addEventListener("beforeinstallprompt", (e) => {
     installBtn.innerHTML = '<i class="fas fa-download"></i> INSTALAR APP AHORA';
 });
 
-if (isStandaloneMode()) {
-    installBtn.innerHTML = '<i class="fas fa-play"></i> ABRIR REPRODUCTOR';
-    statusNote.textContent = "App instalada • Verificando versión...";
-}
-
 installBtn.addEventListener("click", async () => {
     if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -256,15 +260,15 @@ installBtn.addEventListener("click", async () => {
         }
         return;
     }
-    window.location.href = PLAYER_URL;
+    window.location.replace(PLAYER_URL);
 });
 
 window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
     statusNote.textContent = "App instalada. Abriendo reproductor...";
     setTimeout(() => {
-        window.location.href = PLAYER_URL;
-    }, 600);
+        window.location.replace(PLAYER_URL);
+    }, 500);
 });
 </script>
 
