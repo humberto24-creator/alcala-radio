@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0f172a">
 <title>Alcalá Fiesta 90.3 FM | La Que Te Mueve</title>
 
-<link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/icono-512.png">
-<link rel="shortcut icon" href="/icono-192.png">
-<link rel="apple-touch-icon" sizes="192x192" href="/icono-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://i.imgur.com/quYgKa7.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://i.imgur.com/quYgKa7.png">
+<link rel="shortcut icon" href="https://i.imgur.com/quYgKa7.png">
+<link rel="apple-touch-icon" sizes="192x192" href="https://i.imgur.com/quYgKa7.png">
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -632,7 +632,7 @@ html, body {
             </span>
         </div>
 
-        <footer class="copyright">&copy; 2027 Alcalá Streaming &bull; 90.3 FM</footer>
+        <footer class="copyright">&copy; 2026 Alcalá Streaming &bull; 90.3 FM</footer>
     </div>
 
     <div id="shareOverlay" class="share-overlay" aria-hidden="true">
@@ -668,7 +668,8 @@ if ("serviceWorker" in navigator) {
 
 const STREAM_URL = "https://stream.alcalafiesta.com/radio.mp3";
 const ICECAST_JSON = "https://stream.alcalafiesta.com/status-json.xsl";
-const DAILY_LISTENERS_API = "./oyente.php";
+const DAILY_LISTENERS_API = "https://alcalafiesta.com/oyente.php";
+const SPONSORS_API = "https://alcalafiesta.com/publicidad.json";
 const DEFAULT_LOGO = "https://i.imgur.com/quYgKa7.png";
 const SITE_URL = "https://alcalafiesta.com";
 const SHARE_GREETING = "Hola! Qué alegría saludarte. Te damos la bienvenida a Alcalá Fiesta 90.3 FM, La Que Te Mueve. Conéctate y escuchanos en vivo aquí:";
@@ -1114,7 +1115,7 @@ async function queryDeezerCover(query, artistHint = "", songHint = "") {
 async function checkSponsorAndCover(rawTrack, artist, song) {
     if (location.protocol !== "file:") {
         try {
-            const res = await fetch("publicidad.json?t=" + Date.now(), { cache: "no-store" });
+            const res = await fetch(`${SPONSORS_API}?t=${Date.now()}`, { cache: "no-store" });
             if (res.ok) {
                 const sponsors = await res.json();
                 if (Array.isArray(sponsors) && sponsors.length > 0) {
