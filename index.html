@@ -7,7 +7,7 @@
 <title>Instalar App | Alcalá Fiesta 90.3 FM</title>
 
 <!-- PWA Manifest -->
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=2.4.3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
@@ -144,6 +144,12 @@ html, body {
     transform: scale(0.97);
 }
 
+.status-note {
+    font-size: 10.5px;
+    color: #475569;
+    min-height: 14px;
+}
+
 .slogan-hand {
     font-family: 'Dancing Script', cursive;
     font-size: 16px;
@@ -183,40 +189,82 @@ html, body {
         <i class="fas fa-download"></i> INSTALAR APP AHORA
     </button>
 
+    <div id="statusNote" class="status-note"></div>
+
     <div class="slogan-hand">La Que Te Mueve</div>
 
-    <footer class="footer-copy">&copy; 2026 ALCALÁ STREAMING</footer>
+    <footer class="footer-copy">&copy; 2027 ALCALÁ STREAMING</footer>
 
 </main>
 
 <script>
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+const PLAYER_URL = "https://alcalafiesta.com/";
+const installBtn = document.getElementById("installBtn");
+const statusNote = document.getElementById("statusNote");
+let deferredPrompt = null;
+
+function isStandaloneMode() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.3", { updateViaCache: "none" });
+            reg.update().catch(() => {});
+
+            reg.addEventListener("updatefound", () => {
+                const newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener("statechange", () => {
+                    if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                        statusNote.textContent = "Nueva versión lista. Actualizando...";
+                    }
+                });
+            });
+
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+                if (refreshing) return;
+                refreshing = true;
+                window.location.reload();
+            });
+        } catch (err) {
+            console.log("SW error:", err);
+        }
     });
 }
 
-let deferredPrompt;
-const installBtn = document.getElementById("installBtn");
-
-window.addEventListener('beforeinstallprompt', (e) => {
+window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    installBtn.innerHTML = '<i class="fas fa-download"></i> INSTALAR APP AHORA';
 });
 
-installBtn.addEventListener('click', async () => {
+if (isStandaloneMode()) {
+    installBtn.innerHTML = '<i class="fas fa-play"></i> ABRIR REPRODUCTOR';
+    statusNote.textContent = "App instalada • Verificando versión...";
+}
+
+installBtn.addEventListener("click", async () => {
     if (deferredPrompt) {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
+        if (outcome === "accepted") {
             deferredPrompt = null;
+            statusNote.textContent = "Instalación iniciada...";
         }
+        return;
     }
+    window.location.href = PLAYER_URL;
 });
 
-window.addEventListener('appinstalled', () => {
+window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
-    window.location.href = "./apk.html";
+    statusNote.textContent = "App instalada. Abriendo reproductor...";
+    setTimeout(() => {
+        window.location.href = PLAYER_URL;
+    }, 600);
 });
 </script>
 
