@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
-<link rel="manifest" href="manifest.json?v=2.4.3">
+<link rel="manifest" href="manifest.json?v=2.4.4">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
@@ -660,7 +660,7 @@ html, body {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
         try {
-            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.3", { updateViaCache: "none" });
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.4", { updateViaCache: "none" });
             reg.update().catch(() => {});
         } catch (e) {}
     });
@@ -1137,7 +1137,7 @@ async function fetchAlbumCover(artist, song) {
     const cleanArtist = realArtist ? sanitizeMetaPart(artist).replace(/\b(feat\.|ft\.|y)\b/gi, " ").replace(/\s+/g, " ").trim() : "";
     const cleanSong = sanitizeMetaPart(song).replace(/^[0-9]+\s*[-–]\s*/, "").replace(/\b(remix|mix|en vivo|live|radio edit|version)\b/gi, " ").replace(/\s+/g, " ").trim();
     if (!cleanSong) { setMainCover(DEFAULT_LOGO); return; }
-    const cacheKey = normalizeText(`v2.4.3|${cleanArtist}|${cleanSong}`);
+    const cacheKey = normalizeText(`v2.4.4|${cleanArtist}|${cleanSong}`);
     if (cacheKey && coverCache.has(cacheKey)) { setMainCover(coverCache.get(cacheKey)); return; }
     const queries = realArtist ? [`${cleanArtist} ${cleanSong}`.trim(), cleanSong] : [cleanSong];
     for (const q of queries) { const art = await queryItunesCover(q, cleanArtist, cleanSong); if (art) { cacheCover(cacheKey, art); setMainCover(art); return; } }
