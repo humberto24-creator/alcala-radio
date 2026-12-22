@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
-<link rel="manifest" href="manifest.json?v=2.4.4">
+<link rel="manifest" href="manifest.json?v=2.4.5">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
@@ -626,7 +626,7 @@ html, body {
         </section>
 
         <div class="footer-listeners">
-            <span class="listener-pill" title="Oyentes acumulados hoy">
+            <span class="listener-pill" title="Oyentes conectados ahora">
                 <i class="fas fa-user" aria-hidden="true"></i>
                 <span id="listenersCount">0</span> oyentes en línea
             </span>
@@ -660,7 +660,7 @@ html, body {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
         try {
-            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.4", { updateViaCache: "none" });
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.5", { updateViaCache: "none" });
             reg.update().catch(() => {});
         } catch (e) {}
     });
@@ -728,17 +728,40 @@ function getVisitorId() {
     } catch (e) { return ""; }
 }
 
-async function syncDailyListeners() {
-    if (!listenersEl || location.protocol === "file:") return;
+async function syncListeners() {
+    if (!listenersEl) return;
+
+    // 1. Fuente principal: oyentes reales en Icecast
     try {
-        const vid = encodeURIComponent(getVisitorId());
-        const playing = userWantsPlay && !audio.paused ? "1" : "0";
-        const res = await fetch(`${DAILY_LISTENERS_API}?vid=${vid}&playing=${playing}&t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const daily = Number(data?.daily);
-        if (Number.isFinite(daily) && daily >= 0) listenersEl.textContent = String(daily);
+        const res = await fetch(`${ICECAST_JSON}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+            const data = await res.json();
+            const src = data?.icestats?.source;
+            const mount = Array.isArray(src)
+                ? (src.find((i) => i.mount === "/radio.mp3" || i.mount === "radio.mp3") || src[0])
+                : src;
+            const liveCount = Number(mount?.listeners);
+            if (Number.isFinite(liveCount) && liveCount >= 0) {
+                listenersEl.textContent = String(liveCount);
+                return;
+            }
+        }
     } catch (e) {}
+
+    // 2. Respaldo si el reproductor está en el mismo origen que oyente.php
+    if (location.hostname === "alcalafiesta.com" && location.protocol !== "file:") {
+        try {
+            const vid = encodeURIComponent(getVisitorId());
+            const playing = userWantsPlay && !audio.paused ? "1" : "0";
+            const res = await fetch(`${DAILY_LISTENERS_API}?vid=${vid}&playing=${playing}&t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            const daily = Number(data?.daily);
+            if (Number.isFinite(daily) && daily >= 0) {
+                listenersEl.textContent = String(daily);
+            }
+        } catch (e) {}
+    }
 }
 
 function clearReconnectTimer() {
@@ -876,7 +899,7 @@ async function startStream(forceFreshUrl = false) {
         await audio.play();
         setIcon("pause");
         updateMediaSession();
-        syncDailyListeners();
+        syncListeners();
     } catch (e) {
         if (userWantsPlay) scheduleReconnect(3500);
         else setIcon("play");
@@ -1137,7 +1160,7 @@ async function fetchAlbumCover(artist, song) {
     const cleanArtist = realArtist ? sanitizeMetaPart(artist).replace(/\b(feat\.|ft\.|y)\b/gi, " ").replace(/\s+/g, " ").trim() : "";
     const cleanSong = sanitizeMetaPart(song).replace(/^[0-9]+\s*[-–]\s*/, "").replace(/\b(remix|mix|en vivo|live|radio edit|version)\b/gi, " ").replace(/\s+/g, " ").trim();
     if (!cleanSong) { setMainCover(DEFAULT_LOGO); return; }
-    const cacheKey = normalizeText(`v2.4.4|${cleanArtist}|${cleanSong}`);
+    const cacheKey = normalizeText(`v2.4.5|${cleanArtist}|${cleanSong}`);
     if (cacheKey && coverCache.has(cacheKey)) { setMainCover(coverCache.get(cacheKey)); return; }
     const queries = realArtist ? [`${cleanArtist} ${cleanSong}`.trim(), cleanSong] : [cleanSong];
     for (const q of queries) { const art = await queryItunesCover(q, cleanArtist, cleanSong); if (art) { cacheCover(cacheKey, art); setMainCover(art); return; } }
@@ -1181,7 +1204,7 @@ window.addEventListener("load", () => {
     updateVolumeUI(1.0);
     renderViz();
     updateMeta();
-    syncDailyListeners();
+    syncListeners();
 
     const wantsAutoplay =
         new URLSearchParams(window.location.search).get("autoplay") === "1" ||
@@ -1204,7 +1227,7 @@ window.addEventListener("load", () => {
     }
 
     setInterval(updateMeta, 10000);
-    setInterval(syncDailyListeners, 20000);
+    setInterval(syncListeners, 15000);
 });
 </script>
 </body>
