@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
-<link rel="manifest" href="manifest.json?v=2.4.5">
+<link rel="manifest" href="manifest.json?v=2.4.6">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
@@ -81,6 +81,7 @@ html, body {
     border: 1px solid var(--border-subtle);
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     padding: var(--card-pad);
+    padding-bottom: clamp(18px, 3dvh, 36px);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -470,7 +471,6 @@ html, body {
     text-align: right;
 }
 
-/* Copyright empujado más abajo en todos los viewports */
 .copyright {
     width: 100%;
     font-size: 8.5px;
@@ -478,8 +478,9 @@ html, body {
     color: var(--text-dim);
     text-transform: uppercase;
     text-align: center;
-    margin-top: auto;
-    padding-top: 40px;
+    margin-top: clamp(20px, 4dvh, 48px);
+    padding-top: 0;
+    padding-bottom: 6px;
 }
 
 .share-overlay {
@@ -509,30 +510,12 @@ html, body {
 .share-option span { font-size: 9.5px; color: var(--text-muted); }
 .share-toast { margin-top: 12px; text-align: center; font-size: 10.5px; color: var(--accent-bright); min-height: 15px; }
 
-@media (min-width: 640px) and (max-width: 959px) {
-    :root { --card-w: min(88vw, 540px); --card-radius: 32px; --card-pad: 26px 28px 22px 28px; --logo-h: 68px; --cover-size: min(42vw, 260px); --viz-h: 44px; --song-size: 20px; --artist-size: 13.5px; --play-size: 68px; }
-    .share-overlay { align-items: center; }
-    .copyright { padding-top: 32px; }
-}
-
-@media (min-width: 960px) {
-    :root { --card-w: min(94vw, 900px); --card-radius: 34px; --card-pad: 26px 28px 20px 28px; --logo-h: 72px; --cover-size: 260px; --viz-h: 48px; --song-size: 21px; --artist-size: 14px; --play-size: 70px; }
-    .app-container { display: grid; grid-template-columns: minmax(280px, 320px) minmax(0, 1fr); column-gap: 28px; row-gap: 14px; align-items: center; }
-    .deck-left { justify-content: center; align-items: center; gap: 10px; }
-    .deck-right { justify-content: space-between; gap: 12px; }
-    .meta-section { text-align: left; padding: 0; }
-    .meta-section .live-badge { justify-content: flex-start; margin-bottom: 4px; }
-    .social-btn { width: 44px; height: 44px; font-size: 16px; }
-    .deck-right .copyright { grid-column: 1 / -1; margin-top: 0; padding-top: 36px; }
-    .share-overlay { align-items: center; }
-}
-
 @media (max-width: 639px) {
     html, body { padding: 0; align-items: stretch; }
     :root {
         --card-w: 100vw;
         --card-radius: 0px;
-        --card-pad: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) 16px;
+        --card-pad: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
         --logo-h: 52px;
         --cover-size: min(66vw, 255px);
         --viz-h: 36px;
@@ -541,7 +524,7 @@ html, body {
         --play-size: 60px;
     }
     .app-container {
-        min-height: 100dvh;
+        min-height: auto;
         border: none;
         justify-content: flex-start;
         gap: 10px;
@@ -555,11 +538,50 @@ html, body {
         margin-top: 16px;
     }
     .copyright {
-        margin-top: auto;
-        padding-top: clamp(36px, 9dvh, 92px);
+        margin-top: clamp(24px, 5dvh, 56px);
         padding-bottom: 10px;
     }
     .share-trigger span { display: none; }
+}
+
+@media (min-width: 640px) and (max-width: 1024px) {
+    :root {
+        --card-w: min(90vw, 620px);
+        --card-radius: 32px;
+        --card-pad: 26px 28px 22px 28px;
+        --logo-h: 68px;
+        --cover-size: min(44vw, 270px);
+        --viz-h: 44px;
+        --song-size: 20px;
+        --artist-size: 13.5px;
+        --play-size: 68px;
+    }
+    .copyright {
+        margin-top: clamp(24px, 4dvh, 48px);
+    }
+    .share-overlay { align-items: center; }
+}
+
+@media (min-width: 1025px) {
+    :root {
+        --card-w: min(94vw, 900px);
+        --card-radius: 34px;
+        --card-pad: 26px 28px 20px 28px;
+        --logo-h: 72px;
+        --cover-size: 260px;
+        --viz-h: 48px;
+        --song-size: 21px;
+        --artist-size: 14px;
+        --play-size: 70px;
+    }
+    .app-container { display: grid; grid-template-columns: minmax(280px, 320px) minmax(0, 1fr); column-gap: 28px; row-gap: 14px; align-items: center; }
+    .deck-left { justify-content: center; align-items: center; gap: 10px; }
+    .deck-right { justify-content: space-between; gap: 12px; }
+    .meta-section { text-align: left; padding: 0; }
+    .meta-section .live-badge { justify-content: flex-start; margin-bottom: 4px; }
+    .social-btn { width: 44px; height: 44px; font-size: 16px; }
+    .deck-right .copyright { grid-column: 1 / -1; margin-top: 24px; padding-top: 0; }
+    .share-overlay { align-items: center; }
 }
 </style>
 </head>
@@ -677,7 +699,7 @@ html, body {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
         try {
-            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.5", { updateViaCache: "none" });
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.6", { updateViaCache: "none" });
             reg.update().catch(() => {});
         } catch (e) {}
     });
@@ -1197,7 +1219,7 @@ async function fetchAlbumCover(artist, song) {
     const cleanArtist = realArtist ? sanitizeMetaPart(artist).replace(/\b(feat\.|ft\.|y)\b/gi, " ").replace(/\s+/g, " ").trim() : "";
     const cleanSong = sanitizeMetaPart(song).replace(/^[0-9]+\s*[-–]\s*/, "").replace(/\b(remix|mix|en vivo|live|radio edit|version)\b/gi, " ").replace(/\s+/g, " ").trim();
     if (!cleanSong) { setMainCover(DEFAULT_LOGO); return; }
-    const cacheKey = normalizeText(`v2.4.5|${cleanArtist}|${cleanSong}`);
+    const cacheKey = normalizeText(`v2.4.6|${cleanArtist}|${cleanSong}`);
     if (cacheKey && coverCache.has(cacheKey)) { setMainCover(coverCache.get(cacheKey)); return; }
     const queries = realArtist ? [`${cleanArtist} ${cleanSong}`.trim(), cleanSong] : [cleanSong];
     for (const q of queries) { const art = await queryItunesCover(q, cleanArtist, cleanSong); if (art) { cacheCover(cacheKey, art); setMainCover(art); return; } }
