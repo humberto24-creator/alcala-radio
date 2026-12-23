@@ -1,7 +1,8 @@
-const CACHE_NAME = 'alcala-pwa-v2.4.5';
+const CACHE_NAME = 'alcala-pwa-v2.4.6';
 const urlsToCache = [
   './',
   './index.html',
+  './pwa.html',
   './apk.html',
   './manifest.json',
   'https://i.imgur.com/quYgKa7.png'
