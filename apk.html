@@ -59,7 +59,7 @@
 
 html, body {
     width: 100%;
-    min-height: 100dvh;
+    min-height: 100%;
     background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 48%, #090e1a 100%);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: var(--text-main);
@@ -68,6 +68,7 @@ html, body {
     align-items: center;
     padding: clamp(10px, 2vw, 24px);
     overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .app-container {
@@ -81,10 +82,9 @@ html, body {
     border: 1px solid var(--border-subtle);
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     padding: var(--card-pad);
-    padding-bottom: clamp(18px, 3dvh, 36px);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     position: relative;
     overflow: hidden;
 }
@@ -112,7 +112,7 @@ html, body {
 .deck-right {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
 }
 
@@ -454,7 +454,7 @@ html, body {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 4px;
     padding: 10px 14px;
     background: rgba(15, 23, 42, 0.65);
     border: 1px solid var(--border-soft);
@@ -478,9 +478,8 @@ html, body {
     color: var(--text-dim);
     text-transform: uppercase;
     text-align: center;
-    margin-top: clamp(20px, 4dvh, 48px);
-    padding-top: 0;
-    padding-bottom: 6px;
+    margin-top: 10px;
+    padding-bottom: 4px;
 }
 
 .share-overlay {
@@ -511,74 +510,65 @@ html, body {
 .share-toast { margin-top: 12px; text-align: center; font-size: 10.5px; color: var(--accent-bright); min-height: 15px; }
 
 @media (max-width: 639px) {
-    html, body { padding: 0; align-items: stretch; }
+    html, body { padding: 0; align-items: flex-start; }
     :root {
         --card-w: 100vw;
         --card-radius: 0px;
-        --card-pad: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) 16px;
-        --logo-h: 52px;
-        --cover-size: min(66vw, 255px);
+        --card-pad: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) 16px;
+        --logo-h: 50px;
+        --cover-size: min(62vw, 235px);
         --viz-h: 36px;
         --song-size: 16.5px;
         --artist-size: 12.5px;
         --play-size: 60px;
     }
     .app-container {
-        min-height: 100dvh;
+        width: 100%;
+        height: auto;
+        min-height: auto;
         border: none;
-        justify-content: space-between;
-        gap: 14px;
+        justify-content: flex-start;
+        gap: 11px;
     }
-    .deck-left {
-        gap: 16px;
-    }
+    .deck-left,
     .deck-right {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 16px;
-        padding-top: 4px;
-    }
-    .meta-section {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-    }
-    .live-badge {
-        margin-bottom: 2px;
-    }
-    .visualizer-wrap {
-        margin: 2px 0;
-    }
-    .player-capsule {
-        padding: 4px 0;
+        gap: 10px;
     }
     .bottom-bar {
         margin-top: 4px;
     }
     .copyright {
-        margin-top: 14px;
-        padding-bottom: 6px;
+        margin-top: 10px;
+        padding-bottom: 4px;
     }
     .share-trigger span { display: none; }
 }
 
 @media (min-width: 640px) and (max-width: 1024px) {
+    html, body { padding: clamp(14px, 3vw, 28px); align-items: center; }
     :root {
-        --card-w: min(90vw, 620px);
+        --card-w: min(92vw, 620px);
         --card-radius: 32px;
-        --card-pad: 26px 28px 22px 28px;
-        --logo-h: 68px;
-        --cover-size: min(44vw, 270px);
-        --viz-h: 44px;
-        --song-size: 20px;
+        --card-pad: 24px 26px 20px 26px;
+        --logo-h: 64px;
+        --cover-size: min(40vw, 250px);
+        --viz-h: 42px;
+        --song-size: 19.5px;
         --artist-size: 13.5px;
-        --play-size: 68px;
+        --play-size: 66px;
+    }
+    .app-container {
+        width: var(--card-w);
+        height: auto;
+        min-height: auto;
+        gap: 14px;
+    }
+    .deck-left,
+    .deck-right {
+        gap: 12px;
     }
     .copyright {
-        margin-top: clamp(24px, 4dvh, 48px);
+        margin-top: 14px;
     }
     .share-overlay { align-items: center; }
 }
@@ -601,7 +591,7 @@ html, body {
     .meta-section { text-align: left; padding: 0; }
     .meta-section .live-badge { justify-content: flex-start; margin-bottom: 4px; }
     .social-btn { width: 44px; height: 44px; font-size: 16px; }
-    .deck-right .copyright { grid-column: 1 / -1; margin-top: 24px; padding-top: 0; }
+    .deck-right .copyright { grid-column: 1 / -1; margin-top: 16px; padding-top: 0; }
     .share-overlay { align-items: center; }
 }
 </style>
