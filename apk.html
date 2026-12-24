@@ -44,7 +44,7 @@
     --card-pad: 20px 20px 16px 20px;
     --logo-h: 58px;
     --cover-size: min(62vw, 230px);
-    --viz-h: 38px;
+    --viz-h: 44px;
     --song-size: 17px;
     --artist-size: 12.5px;
     --play-size: 62px;
@@ -454,7 +454,7 @@ html, body {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 4px;
+    margin-top: 8px;
     padding: 10px 14px;
     background: rgba(15, 23, 42, 0.65);
     border: 1px solid var(--border-soft);
@@ -478,8 +478,8 @@ html, body {
     color: var(--text-dim);
     text-transform: uppercase;
     text-align: center;
-    margin-top: 10px;
-    padding-bottom: 4px;
+    margin-top: 16px;
+    padding-bottom: 6px;
 }
 
 .share-overlay {
@@ -514,10 +514,10 @@ html, body {
     :root {
         --card-w: 100vw;
         --card-radius: 0px;
-        --card-pad: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) 16px;
+        --card-pad: max(12px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) 16px;
         --logo-h: 50px;
         --cover-size: min(62vw, 235px);
-        --viz-h: 36px;
+        --viz-h: 76px;
         --song-size: 16.5px;
         --artist-size: 12.5px;
         --play-size: 60px;
@@ -528,18 +528,35 @@ html, body {
         min-height: auto;
         border: none;
         justify-content: flex-start;
-        gap: 11px;
+        gap: 12px;
     }
-    .deck-left,
-    .deck-right {
+    .deck-left {
         gap: 10px;
     }
-    .bottom-bar {
+    .deck-right {
+        gap: 13px;
+    }
+    .visualizer-wrap {
+        margin-top: 6px;
+        margin-bottom: 10px;
+    }
+    .player-capsule {
         margin-top: 4px;
+        margin-bottom: 2px;
+    }
+    .divider {
+        margin-top: 6px;
+    }
+    .socials-row {
+        margin-top: 4px;
+        margin-bottom: 2px;
+    }
+    .bottom-bar {
+        margin-top: 16px;
     }
     .copyright {
-        margin-top: 10px;
-        padding-bottom: 4px;
+        margin-top: 28px;
+        padding-bottom: 12px;
     }
     .share-trigger span { display: none; }
 }
@@ -549,10 +566,10 @@ html, body {
     :root {
         --card-w: min(92vw, 620px);
         --card-radius: 32px;
-        --card-pad: 24px 26px 20px 26px;
+        --card-pad: 24px 26px 26px 26px;
         --logo-h: 64px;
         --cover-size: min(40vw, 250px);
-        --viz-h: 42px;
+        --viz-h: 78px;
         --song-size: 19.5px;
         --artist-size: 13.5px;
         --play-size: 66px;
@@ -561,14 +578,21 @@ html, body {
         width: var(--card-w);
         height: auto;
         min-height: auto;
-        gap: 14px;
+        gap: 15px;
     }
     .deck-left,
     .deck-right {
-        gap: 12px;
+        gap: 14px;
+    }
+    .visualizer-wrap {
+        margin-top: 6px;
+        margin-bottom: 10px;
+    }
+    .bottom-bar {
+        margin-top: 14px;
     }
     .copyright {
-        margin-top: 14px;
+        margin-top: 26px;
     }
     .share-overlay { align-items: center; }
 }
@@ -902,7 +926,7 @@ function renderViz() {
 
         if (isBackgroundMode || !userWantsPlay || audio.paused || !analyser) {
             ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
-            for (let i = 0; i < bars; i++) ctx.fillRect(i * (barW + gap), h - 3, barW, 2.5);
+            for (let i = 0; i < bars; i++) ctx.fillRect(i * (barW + gap), h - 3.5, barW, 3);
             return;
         }
 
@@ -915,7 +939,7 @@ function renderViz() {
             const normDist = distFromCenter / half;
             const binIndex = Math.min(usableBins - 1, Math.floor(normDist * usableBins));
             const val = Math.min(1, (data[binIndex] / 255) * (1 + normDist * 0.25));
-            const bh = Math.max(3, val * h * 0.92);
+            const bh = Math.max(4, val * (h - 2) * 0.96);
             const x = i * (barW + gap);
             const y = h - bh;
             const grad = ctx.createLinearGradient(0, y, 0, h);
