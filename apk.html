@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alcalá Fiesta">
-<link rel="manifest" href="manifest.json?v=2.4.6">
+<link rel="manifest" href="manifest.json?v=2.4.7">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
@@ -515,7 +515,7 @@ html, body {
     :root {
         --card-w: 100vw;
         --card-radius: 0px;
-        --card-pad: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
+        --card-pad: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) 16px;
         --logo-h: 52px;
         --cover-size: min(66vw, 255px);
         --viz-h: 36px;
@@ -524,22 +524,43 @@ html, body {
         --play-size: 60px;
     }
     .app-container {
-        min-height: auto;
+        min-height: 100dvh;
         border: none;
-        justify-content: flex-start;
-        gap: 10px;
+        justify-content: space-between;
+        gap: 14px;
+    }
+    .deck-left {
+        gap: 16px;
     }
     .deck-right {
         flex: 1;
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 4px;
+    }
+    .meta-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+    .live-badge {
+        margin-bottom: 2px;
+    }
+    .visualizer-wrap {
+        margin: 2px 0;
+    }
+    .player-capsule {
+        padding: 4px 0;
     }
     .bottom-bar {
-        margin-top: 16px;
+        margin-top: 4px;
     }
     .copyright {
-        margin-top: clamp(24px, 5dvh, 56px);
-        padding-bottom: 10px;
+        margin-top: 14px;
+        padding-bottom: 6px;
     }
     .share-trigger span { display: none; }
 }
@@ -699,7 +720,7 @@ html, body {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
         try {
-            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.6", { updateViaCache: "none" });
+            const reg = await navigator.serviceWorker.register("./sw.js?v=2.4.7", { updateViaCache: "none" });
             reg.update().catch(() => {});
         } catch (e) {}
     });
@@ -715,6 +736,9 @@ const SITE_URL = "https://alcalafiesta.com";
 const SHARE_GREETING = "Hola! Qué alegría saludarte. Te damos la bienvenida a Alcalá Fiesta 90.3 FM, La Que Te Mueve. Conéctate y escuchanos en vivo aquí:";
 const PHONE = "573206137061";
 
+const META_POLL_MS = 3000;
+const LISTENERS_POLL_MS = 15000;
+
 const PLACEHOLDER_ARTISTS = new Set([
     "", "artist", "artista", "unknown", "desconocido", "n/a", "none", "null", "various artists"
 ]);
@@ -726,12 +750,17 @@ audio.volume = 1.0;
 
 let userWantsPlay = false;
 let reconnectTimer = null;
+let scrollTimer = null;
+let metaPollTimer = null;
+let listenersPollTimer = null;
+let metaInFlight = false;
 let lastVolume = 1.0;
 let lastKnownListeners = null;
 let currentTrack = "";
 let currentArtist = "Alcalá Fiesta 90.3 FM";
 let currentSongName = "En Vivo";
 let currentCoverUrl = DEFAULT_LOGO;
+let coverRequestSeq = 0;
 
 let audioCtx = null;
 let analyser = null;
@@ -773,39 +802,30 @@ function getIcecastSources(data) {
 }
 
 function matchIcecastSource(list) {
-    return list.find((item) => {
-        const lu = String(item?.listenurl || "");
-        const m = String(item?.mount || "");
-        return lu.includes(TARGET_MATCH) || m.includes(TARGET_MATCH) || m === "/radio.mp3" || m === "radio.mp3";
-    }) || list[0] || null;
+    if (!Array.isArray(list) || !list.length) return null;
+    return (
+        list.find((item) => item?.mount === "/radio.mp3" || item?.mount === "radio.mp3") ||
+        list.find((item) => {
+            const lu = String(item?.listenurl || "");
+            const m = String(item?.mount || "");
+            return lu.includes(TARGET_MATCH) || m.includes(TARGET_MATCH);
+        }) ||
+        list[0]
+    );
 }
 
 async function syncListeners() {
-    if (!listenersEl) return;
+    if (!listenersEl || location.protocol === "file:") return;
 
     try {
-        const res = await fetch(`${ICECAST_JSON}?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-            const data = await res.json();
-            const mount = matchIcecastSource(getIcecastSources(data));
-            if (mount && mount.listeners !== undefined) {
-                renderListeners(mount.listeners);
-                return;
-            }
+        const res = await fetch(`${LISTENERS_API}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const val = data?.listeners ?? data?.online;
+        if (val !== undefined && val !== null) {
+            renderListeners(val);
         }
     } catch (e) {}
-
-    if (location.protocol !== "file:") {
-        try {
-            const res = await fetch(`${LISTENERS_API}?t=${Date.now()}`, { cache: "no-store" });
-            if (!res.ok) return;
-            const data = await res.json();
-            const val = data?.listeners ?? data?.online;
-            if (val !== undefined && val !== null) {
-                renderListeners(val);
-            }
-        } catch (e) {}
-    }
 }
 
 function clearReconnectTimer() {
@@ -815,7 +835,7 @@ function clearReconnectTimer() {
 function setStatusBadge(status, text) {
     liveBadge.className = "live-badge";
     if (status === "buffering") { liveBadge.classList.add("buffering"); badgeText.textContent = text || "CONECTANDO"; }
-    else if (status === "offline") { liveBadge.classList.add("offline"); badgeText.textContent = text || "SIN SEÑAL"; }
+    else if (status === "offline") { liveBadge.classList.add("offline"); badgeText.textContent = text || "PAUSADO"; }
     else { badgeText.textContent = "EN VIVO"; }
 }
 
@@ -943,6 +963,7 @@ async function startStream(forceFreshUrl = false) {
         await audio.play();
         setIcon("pause");
         updateMediaSession();
+        updateMeta();
         setTimeout(syncListeners, 1200);
     } catch (e) {
         if (userWantsPlay) scheduleReconnect(3500);
@@ -980,7 +1001,7 @@ function updateVolumeUI(val) {
 volEl.addEventListener("input", (e) => { const val = Number(e.target.value); if (val > 0) lastVolume = val; updateVolumeUI(val); });
 muteBtn.addEventListener("click", () => { if (Number(volEl.value) > 0) { lastVolume = Number(volEl.value); updateVolumeUI(0); } else { updateVolumeUI(lastVolume > 0 ? lastVolume : 0.8); } });
 
-audio.addEventListener("playing", () => { clearReconnectTimer(); resumeAudioContext(); if (userWantsPlay) setIcon("pause"); });
+audio.addEventListener("playing", () => { clearReconnectTimer(); resumeAudioContext(); if (userWantsPlay) setIcon("pause"); updateMeta(); });
 audio.addEventListener("canplay", () => resumeAudioContext());
 audio.addEventListener("waiting", () => { if (userWantsPlay) setStatusBadge("buffering", "BUFFERING"); });
 audio.addEventListener("ended", () => { if (userWantsPlay) scheduleReconnect(2000); });
@@ -993,6 +1014,7 @@ window.addEventListener("offline", () => {
 
 window.addEventListener("online", () => {
     if (userWantsPlay && audio.paused) startStream(true);
+    updateMeta();
     setTimeout(syncListeners, 1200);
 });
 
@@ -1002,6 +1024,7 @@ document.addEventListener("visibilitychange", async () => {
         isBackgroundMode = false;
         await resumeAudioContext();
         if (userWantsPlay && audio.paused && !reconnectTimer) startStream(false);
+        updateMeta();
         syncListeners();
     }
 });
@@ -1064,14 +1087,24 @@ document.querySelectorAll(".share-option").forEach((btn) => {
     });
 });
 
-function setMainCover(url) {
+function setMainCover(url, seq = coverRequestSeq) {
+    if (seq !== coverRequestSeq) return;
     const validUrl = (url && url.startsWith("http")) ? url : DEFAULT_LOGO;
     if (currentCoverUrl === validUrl && mainLogoEl.src === validUrl) return;
     currentCoverUrl = validUrl;
     mainLogoEl.style.opacity = "0.25";
     const imgLoader = new Image();
-    imgLoader.onload = () => { mainLogoEl.src = validUrl; mainLogoEl.style.opacity = "1"; };
-    imgLoader.onerror = () => { currentCoverUrl = DEFAULT_LOGO; mainLogoEl.src = DEFAULT_LOGO; mainLogoEl.style.opacity = "1"; };
+    imgLoader.onload = () => {
+        if (seq !== coverRequestSeq) return;
+        mainLogoEl.src = validUrl;
+        mainLogoEl.style.opacity = "1";
+    };
+    imgLoader.onerror = () => {
+        if (seq !== coverRequestSeq) return;
+        currentCoverUrl = DEFAULT_LOGO;
+        mainLogoEl.src = DEFAULT_LOGO;
+        mainLogoEl.style.opacity = "1";
+    };
     imgLoader.src = validUrl;
     updateMediaSession();
 }
@@ -1087,11 +1120,12 @@ function escapeHtml(str) {
 }
 
 function applyScroll(element, wrapper) {
+    clearTimeout(scrollTimer);
     element.classList.remove("marquee-active");
     wrapper.classList.remove("is-marquee");
     const txt = element.dataset.text || element.textContent || "";
     element.textContent = txt;
-    setTimeout(() => {
+    scrollTimer = setTimeout(() => {
         if (element.scrollWidth > wrapper.clientWidth) {
             const safe = escapeHtml(txt);
             element.innerHTML = `${safe} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${safe}`;
@@ -1194,40 +1228,72 @@ async function queryDeezerCover(query, artistHint = "", songHint = "") {
     return "";
 }
 
-async function checkSponsorAndCover(rawTrack, artist, song) {
+async function fetchAlbumCover(artist, song, seq) {
+    const cleanSong = sanitizeMetaPart(song);
+    const cleanArtist = isRealArtist(artist) ? sanitizeMetaPart(artist) : "";
+    const cacheKey = `${normalizeText(cleanArtist)}|${normalizeText(cleanSong)}`;
+    if (coverCache.has(cacheKey)) {
+        setMainCover(coverCache.get(cacheKey), seq);
+        return;
+    }
+    if (!cleanSong) {
+        setMainCover(DEFAULT_LOGO, seq);
+        return;
+    }
+    const query = cleanArtist ? `${cleanArtist} ${cleanSong}` : cleanSong;
+    let url = await queryItunesCover(query, cleanArtist, cleanSong);
+    if (seq !== coverRequestSeq) return;
+    if (!url) url = await queryDeezerCover(query, cleanArtist, cleanSong);
+    if (seq !== coverRequestSeq) return;
+    if (url) cacheCover(cacheKey, url);
+    setMainCover(url || DEFAULT_LOGO, seq);
+}
+
+async function checkSponsorAndCover(rawTrack, artist, song, seq) {
     if (location.protocol !== "file:") {
         try {
             const res = await fetch(`${SPONSORS_API}?t=${Date.now()}`, { cache: "no-store" });
+            if (seq !== coverRequestSeq) return;
             if (res.ok) {
                 const sponsors = await res.json();
+                if (seq !== coverRequestSeq) return;
                 if (Array.isArray(sponsors) && sponsors.length > 0) {
                     const normTrack = normalizeText(rawTrack);
                     for (const sponsor of sponsors) {
                         if (sponsor.activo === false) continue;
                         const clientName = normalizeText(sponsor.cliente || "");
-                        if (clientName && normTrack.includes(clientName)) { setMainCover(sponsor.url); return; }
+                        if (clientName && normTrack.includes(clientName)) {
+                            setMainCover(sponsor.url, seq);
+                            return;
+                        }
                     }
                 }
             }
         } catch (e) {}
     }
-    fetchAlbumCover(artist, song);
+    if (seq !== coverRequestSeq) return;
+    fetchAlbumCover(artist, song, seq);
 }
 
-async function fetchAlbumCover(artist, song) {
-    const realArtist = isRealArtist(artist);
-    const cleanArtist = realArtist ? sanitizeMetaPart(artist).replace(/\b(feat\.|ft\.|y)\b/gi, " ").replace(/\s+/g, " ").trim() : "";
-    const cleanSong = sanitizeMetaPart(song).replace(/^[0-9]+\s*[-–]\s*/, "").replace(/\b(remix|mix|en vivo|live|radio edit|version)\b/gi, " ").replace(/\s+/g, " ").trim();
-    if (!cleanSong) { setMainCover(DEFAULT_LOGO); return; }
-    const cacheKey = normalizeText(`v2.4.6|${cleanArtist}|${cleanSong}`);
-    if (cacheKey && coverCache.has(cacheKey)) { setMainCover(coverCache.get(cacheKey)); return; }
-    const queries = realArtist ? [`${cleanArtist} ${cleanSong}`.trim(), cleanSong] : [cleanSong];
-    for (const q of queries) { const art = await queryItunesCover(q, cleanArtist, cleanSong); if (art) { cacheCover(cacheKey, art); setMainCover(art); return; } }
-    for (const q of queries) { const dz = await queryDeezerCover(q, cleanArtist, cleanSong); if (dz) { cacheCover(cacheKey, dz); setMainCover(dz); return; } }
-    setMainCover(DEFAULT_LOGO);
+function applyMetadataToUI(raw) {
+    currentTrack = raw;
+    const seq = ++coverRequestSeq;
+    let a = "", song = raw;
+    if (raw.includes(" - ")) { const p = raw.split(" - "); a = p.shift().trim(); song = p.join(" - ").trim(); }
+    const displayArtist = isRealArtist(a) ? a : "Alcalá Fiesta 90.3 FM";
+    currentSongName = song || "En Vivo";
+    currentArtist = displayArtist;
+    songEl.dataset.text = currentSongName;
+    artistEl.textContent = currentArtist;
+    applyScroll(songEl, songWrap);
+    updateWA(currentTrack);
+    checkSponsorAndCover(raw, a, song, seq);
+    updateMediaSession();
 }
 
 async function updateMeta() {
+    if (metaInFlight) return;
+    metaInFlight = true;
     try {
         const res = await fetch(ICECAST_JSON + "?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) return;
@@ -1242,25 +1308,22 @@ async function updateMeta() {
 
         const raw = String(s.title).trim();
         if (!raw || raw === currentTrack) return;
-        currentTrack = raw;
-        let a = "", song = raw;
-        if (raw.includes(" - ")) { const p = raw.split(" - "); a = p.shift().trim(); song = p.join(" - ").trim(); }
-        const displayArtist = isRealArtist(a) ? a : "Alcalá Fiesta 90.3 FM";
-        currentSongName = song || "En Vivo";
-        currentArtist = displayArtist;
-        songEl.dataset.text = currentSongName;
-        artistEl.textContent = currentArtist;
-        applyScroll(songEl, songWrap);
-        updateWA(currentTrack);
-        checkSponsorAndCover(raw, a, song);
-        updateMediaSession();
+
+        applyMetadataToUI(raw);
     } catch (e) {
         if (currentSongName === "Cargando...") {
             songEl.dataset.text = "Alcalá Fiesta 90.3 FM";
             artistEl.textContent = "Señal en directo";
             applyScroll(songEl, songWrap);
         }
+    } finally {
+        metaInFlight = false;
     }
+}
+
+function startPolling() {
+    if (!metaPollTimer) metaPollTimer = setInterval(updateMeta, META_POLL_MS);
+    if (!listenersPollTimer) listenersPollTimer = setInterval(syncListeners, LISTENERS_POLL_MS);
 }
 
 window.addEventListener("load", () => {
@@ -1268,6 +1331,7 @@ window.addEventListener("load", () => {
     renderViz();
     updateMeta();
     syncListeners();
+    startPolling();
 
     const wantsAutoplay =
         new URLSearchParams(window.location.search).get("autoplay") === "1" ||
@@ -1288,9 +1352,6 @@ window.addEventListener("load", () => {
         document.addEventListener("pointerdown", unlockOnce, { once: true });
         document.addEventListener("touchstart", unlockOnce, { once: true });
     }
-
-    setInterval(updateMeta, 10000);
-    setInterval(syncListeners, 15000);
 });
 </script>
 </body>
