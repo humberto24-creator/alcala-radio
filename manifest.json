@@ -2,7 +2,7 @@
   "name": "Alcalá Fiesta 90.3 FM",
   "short_name": "Alcalá Fiesta",
   "description": "La Que Te Mueve — Transmisión en vivo Alcalá Fiesta 90.3 FM",
-  "start_url": "./pwa.html",
+  "start_url": "./apk.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
