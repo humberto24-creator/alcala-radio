@@ -541,8 +541,13 @@ html, body {
         margin-bottom: 10px;
     }
     .player-capsule {
+        grid-template-columns: minmax(76px, 1fr) var(--play-size) minmax(76px, 1fr);
         margin-top: 4px;
         margin-bottom: 2px;
+    }
+    .capsule-right {
+        justify-content: center;
+        padding-right: 10px;
     }
     .divider {
         margin-top: 6px;
