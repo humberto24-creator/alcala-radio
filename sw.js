@@ -1,10 +1,10 @@
-const CACHE_NAME = "alcala-fiesta-v2.4.7";
+const CACHE_NAME = "alcala-fiesta-v2.5.0";
 const STATIC_ASSETS = [
   "./",
-  "./pwa.html",
-  "./manifest.json?v=2.4.7",
-  "https://i.imgur.com/quYgKa7.png",
-  "https://i.imgur.com/T0watYc.png"
+  "./apk.html",
+  "./manifest.json",
+  "./icono-192.png",
+  "./icono-512.png"
 ];
 
 self.addEventListener("install", (event) => {
